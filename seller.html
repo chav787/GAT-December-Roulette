@@ -113,7 +113,7 @@
           🔗 <span id="tabText-links">สร้างลิงก์ลูกค้า (1 ครั้ง/คน)</span>
         </button>
         <button type="button" onclick="switchTab('results')" id="tabBtn-results" class="tab-btn px-4 py-2.5 rounded-xl border border-white/25 bg-white/10 text-sm font-black cursor-pointer">
-          📋 <span id="tabText-results">ผลหมุน &amp; ที่อยู่จัดส่ง</span>
+          📋 <span id="tabText-results">ผลหมุน &amp; รายชื่อผู้ได้รางวัล</span>
         </button>
         <button type="button" onclick="switchTab('settings')" id="tabBtn-settings" class="tab-btn px-4 py-2.5 rounded-xl border border-white/25 bg-white/10 text-sm font-black cursor-pointer">
           ⚙️ <span id="tabText-settings">เชื่อมต่อ Google Sheets</span>
@@ -255,10 +255,10 @@
           <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div>
               <h2 id="resultsTitle" class="text-lg font-black text-amber-300">
-                📋 ผลรางวัลและที่อยู่จัดส่ง (เหมือน Google Form)
+                📋 ผลรางวัลและรายชื่อผู้ได้รางวัล (เหมือน Google Form)
               </h2>
               <p id="resultsDesc" class="text-xs text-emerald-100">
-                ทีมงานสามารถดูชื่อ เบอร์โทร ที่อยู่เกาหลี และอัปเดตสถานะจัดส่งตรงนี้หรือใน Google Sheets ได้ทันที
+                ทีมงานสามารถดูชื่อ เบอร์โทร ของรางวัล และอัปเดตสถานะจัดส่งตรงนี้หรือใน Google Sheets ได้ทันที
               </p>
             </div>
             <div class="flex flex-wrap gap-2">
@@ -286,7 +286,6 @@
                   <th class="py-2.5 px-2.5">Time</th>
                   <th class="py-2.5 px-2.5">Customer</th>
                   <th class="py-2.5 px-2.5">Phone</th>
-                  <th class="py-2.5 px-2.5">Korea Address</th>
                   <th class="py-2.5 px-2.5">Prize</th>
                   <th class="py-2.5 px-2.5">Shipping</th>
                   <th class="py-2.5 px-2.5 text-right">Copy</th>
@@ -393,7 +392,7 @@
             <hr class="border-white/15 my-2" />
             <h3 class="text-sm font-black text-amber-200">🇰🇷 Google Sheets 연동 요약</h3>
             <p class="text-emerald-100">
-              구글 스프레드시트 → 확장 프로그램 → Apps Script에 <code>apps-script/Code.gs</code> 코드를 붙여넣고 <code>setupSheets</code> 실행 후 웹 앱(접근 권한: 모든 사용자)으로 배포하세요. 발급된 URL을 <code>config.js</code>에 넣으면 당첨 내역과 주소가 시트에 자동 저장됩니다.
+              구글 스프레드시트 → 확장 프로그램 → Apps Script에 <code>apps-script/Code.gs</code> 코드를 붙여넣고 <code>setupSheets</code> 실행 후 웹 앱(접근 권한: 모든 사용자)으로 배포하세요. 발급된 URL을 <code>config.js</code>에 넣으면 당첨 내역과 연락처가 시트에 자동 저장됩니다.
             </p>
           </div>
         </div>
@@ -436,7 +435,7 @@
         previewSiteText: 'ดูหน้าลูกค้า',
         tabGifts: 'ตั้งค่าของรางวัลบนวงล้อ',
         tabLinks: 'สร้างลิงก์ลูกค้า (1 ครั้ง/คน)',
-        tabResults: 'ผลหมุน & ที่อยู่จัดส่ง',
+        tabResults: 'ผลหมุน & รายชื่อผู้ได้รางวัล',
         tabSettings: 'เชื่อมต่อ Google Sheets',
         refreshBtn: 'รีเฟรชข้อมูล',
         wheelPreviewTitle: '🎡 ตัวอย่างวงล้อจริง',
@@ -448,7 +447,7 @@
         linkCountLabel: 'จำนวนลิงก์ที่สร้าง',
         createLinksBtn: 'สร้างลิงก์',
         copyUnusedBtn: 'คัดลอกลิงก์ที่ยังไม่ใช้',
-        resultsTitle: '📋 ผลรางวัลและที่อยู่จัดส่ง (เหมือน Google Form)'
+        resultsTitle: '📋 ผลรางวัลและรายชื่อผู้ได้รางวัล (เหมือน Google Form)'
       },
       ko: {
         langFlag: '🇹🇭',
@@ -469,7 +468,7 @@
         linkCountLabel: '생성 개수',
         createLinksBtn: '링크 생성',
         copyUnusedBtn: '미사용 링크 복사',
-        resultsTitle: '📋 당첨 결과 및 한국 배송지 목록 (구글 폼 형식)'
+        resultsTitle: '📋 당첨 결과 및 당첨자 목록 (구글 폼 형식)'
       }
     };
 
@@ -909,7 +908,6 @@
         return (
           String(r.customerName || '').toLowerCase().includes(q) ||
           String(r.phone || '').toLowerCase().includes(q) ||
-          String(r.fullAddress || '').toLowerCase().includes(q) ||
           String(r.prizeTag || '').toLowerCase().includes(q) ||
           String(r.token || '').toLowerCase().includes(q)
         );
@@ -917,7 +915,7 @@
 
       const tbody = document.getElementById('resultsTableBody');
       if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-slate-400">ยังไม่มีลูกค้าหมุนวงล้อ</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">ยังไม่มีลูกค้าหมุนวงล้อ</td></tr>';
         return;
       }
 
@@ -928,7 +926,6 @@
               '<td class="py-2.5 px-2.5 text-slate-300 whitespace-nowrap">' + GAT.escapeHtml(String(r.timestamp || '').slice(0, 19).replace('T', ' ')) + '</td>' +
               '<td class="py-2.5 px-2.5"><div class="font-black text-white">' + GAT.escapeHtml(r.customerName) + '</div><div class="text-[10px] text-amber-300 font-mono">' + GAT.escapeHtml(r.token) + '</div></td>' +
               '<td class="py-2.5 px-2.5 font-bold text-emerald-200 whitespace-nowrap">' + GAT.escapeHtml(r.phone) + '</td>' +
-              '<td class="py-2.5 px-2.5 text-white max-w-xs">' + GAT.escapeHtml(r.fullAddress) + '</td>' +
               '<td class="py-2.5 px-2.5 font-black text-amber-300">' + GAT.escapeHtml(r.prizeTag) + '</td>' +
               '<td class="py-2.5 px-2.5">' +
                 '<select onchange="updateShippingStatus(\'' + GAT.escapeHtml(r.id || '') + '\',' + Number(r.rowNumber || 0) + ',this.value)" class="bg-slate-900 text-white font-bold px-2 py-1 rounded border border-white/25">' +
@@ -954,7 +951,6 @@
       const text = [
         'Name: ' + r.customerName,
         'Phone: ' + r.phone,
-        'Address: ' + r.fullAddress,
         'Gift: ' + r.prizeTag,
         'Token: ' + r.token
       ].join('\n');
@@ -976,10 +972,10 @@
     }
 
     function exportResultsCsv() {
-      const headers = ['Timestamp', 'Token', 'Customer Name', 'Phone', 'Postcode', 'Address', 'Detail Address', 'Full Address', 'Prize Tag', 'Shipping Status'];
+      const headers = ['Timestamp', 'Token', 'Customer Name', 'Phone', 'Prize Tag', 'Shipping Status'];
       const rows = resultsState.map(function (r) {
         return [
-          r.timestamp, r.token, r.customerName, r.phone, r.postcode, r.address, r.detailAddress, r.fullAddress, r.prizeTag, r.shippingStatus
+          r.timestamp, r.token, r.customerName, r.phone, r.prizeTag, r.shippingStatus
         ].map(function (cell) {
           return '"' + String(cell == null ? '' : cell).replace(/"/g, '""') + '"';
         }).join(',');

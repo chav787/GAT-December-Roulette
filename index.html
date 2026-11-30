@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>GAT Lucky Roulette — December Special</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js" async></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&family=Noto+Sans+Thai:wght@500;700;800&display=swap" rel="stylesheet">
@@ -362,7 +361,7 @@
       <div id="blockedPrizeBadge" class="hidden mt-3 bg-white/15 border border-amber-300/60 rounded-xl py-2 px-3 text-sm font-black text-amber-300"></div>
     </section>
 
-    <!-- Customer Info & Korean Address Search Form -->
+    <!-- Customer Info Form -->
     <section id="customerFormSection" class="bg-white/12 backdrop-blur-md border-2 border-amber-300/60 rounded-2xl p-4 mb-5 shadow-xl space-y-3.5">
       <div class="flex items-center justify-between border-b border-white/15 pb-2">
         <h2 id="formSectionTitle" class="text-base font-black text-amber-200">
@@ -401,59 +400,6 @@
         />
       </div>
 
-      <!-- 3. Korea Address Search -->
-      <div>
-        <div class="flex items-center justify-between mb-1">
-          <label id="addressInputLabel" class="block text-sm font-extrabold text-amber-100">
-            📍 ที่อยู่จัดส่งในเกาหลี (Korea Address)
-          </label>
-          <button
-            type="button"
-            onclick="enableManualAddressMode()"
-            id="manualAddrToggleBtn"
-            class="text-[11px] underline text-amber-200/80 hover:text-amber-200 cursor-pointer"
-          >
-            กรอกเอง
-          </button>
-        </div>
-
-        <button
-          id="searchAddressBtn"
-          type="button"
-          onclick="openKoreaAddressSearch()"
-          class="w-full mb-2 py-2.5 px-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm shadow flex items-center justify-center gap-2 active:scale-95 transition cursor-pointer"
-        >
-          <span>🔍</span>
-          <span id="searchAddressBtnText">ค้นหาที่อยู่ในเกาหลี (Address Search)</span>
-        </button>
-
-        <div class="grid grid-cols-3 gap-2 mb-2">
-          <input
-            id="customerPostcode"
-            type="text"
-            readonly
-            placeholder="รหัสไปรษณีย์"
-            class="col-span-1 bg-slate-100 text-slate-900 placeholder-slate-400 font-black text-sm px-3 py-2.5 rounded-xl border-2 border-amber-200/70 focus:outline-none"
-          />
-          <input
-            id="customerAddress"
-            type="text"
-            readonly
-            placeholder="กดปุ่มค้นหาที่อยู่ด้านบน"
-            class="col-span-2 bg-slate-100 text-slate-900 placeholder-slate-400 font-bold text-sm px-3 py-2.5 rounded-xl border-2 border-amber-200/70 focus:outline-none"
-          />
-        </div>
-
-        <input
-          id="customerDetailAddress"
-          type="text"
-          placeholder="รายละเอียดเพิ่มเติม เช่น อาคาร / ชั้น / เลขห้อง (เช่น 301호)"
-          class="w-full bg-white text-slate-900 placeholder-slate-400 font-bold text-sm px-3.5 py-2.5 rounded-xl border-2 border-amber-300/80 focus:outline-none focus:ring-4 focus:ring-amber-400/40"
-        />
-        <p id="addressHelperText" class="mt-1.5 text-[11px] text-emerald-100/90 leading-relaxed">
-          * ใช้สำหรับจัดส่งของรางวัลให้ถึงมือลูกค้าในเกาหลีอย่างถูกต้อง
-        </p>
-      </div>
     </section>
 
     <!-- Roulette Wheel Section -->
@@ -553,26 +499,6 @@
     </footer>
   </div>
 
-  <!-- KAKAO/DAUM KOREA ADDRESS SEARCH MODAL -->
-  <div id="postcodeModal" class="modal-overlay" role="dialog" aria-modal="true">
-    <div class="modal-card w-full max-w-[420px] bg-white text-slate-900 rounded-2xl overflow-hidden shadow-2xl border-2 border-amber-400">
-      <div class="bg-[#173c31] text-white px-4 py-3 flex items-center justify-between">
-        <div class="font-black text-sm flex items-center gap-2">
-          <span>📍</span>
-          <span id="postcodeModalTitle">ค้นหาที่อยู่ในเกาหลี (한국 주소 검색)</span>
-        </div>
-        <button
-          type="button"
-          onclick="closeKoreaAddressSearch()"
-          class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-black text-sm flex items-center justify-center cursor-pointer"
-        >
-          ✕
-        </button>
-      </div>
-      <div id="postcodeEmbedContainer" class="w-full h-[430px] bg-white"></div>
-    </div>
-  </div>
-
   <!-- PRIZE CAPTURE MODAL -->
   <div id="prizeModal" class="modal-overlay" role="dialog" aria-modal="true">
     <div class="modal-card w-full max-w-[410px] bg-gradient-to-b from-[#173d31] to-[#0d241d] border-2 border-amber-300 rounded-3xl p-5 shadow-[0_20px_60px_rgba(0,0,0,0.85)] text-center relative">
@@ -608,10 +534,6 @@
           <div class="flex justify-between gap-2 text-xs">
             <span id="modalPhoneLabel" class="font-bold text-slate-500">โทร:</span>
             <span id="modalCustomerPhone" class="font-bold text-slate-800 text-right">-</span>
-          </div>
-          <div class="text-xs pt-1 border-t border-slate-200">
-            <span id="modalAddressLabel" class="font-bold text-slate-500">ที่อยู่: </span>
-            <span id="modalCustomerAddress" class="font-bold text-slate-800 break-words">-</span>
           </div>
         </div>
 
@@ -701,14 +623,6 @@
         nameInputPlaceholder: 'เช่น SOMCHAI JAIDEE / สมชาย ใจดี',
         phoneInputLabel: '📱 เบอร์โทรศัพท์ในเกาหลี (Phone Number)',
         phoneInputPlaceholder: '010-1234-5678',
-        addressInputLabel: '📍 ที่อยู่จัดส่งในเกาหลี (Korea Address)',
-        manualAddrToggle: 'กรอกเอง',
-        searchAddressBtnText: 'ค้นหาที่อยู่ในเกาหลี (Address Search)',
-        postcodePlaceholder: 'รหัสไปรษณีย์',
-        addressPlaceholder: 'กดปุ่มค้นหาที่อยู่ด้านบน',
-        detailAddressPlaceholder: 'รายละเอียดเพิ่มเติม เช่น อาคาร / ชั้น / เลขห้อง (เช่น 301호)',
-        addressHelperText: '* ใช้สำหรับจัดส่งของรางวัลให้ถึงมือลูกค้าในเกาหลีอย่างถูกต้อง',
-        postcodeModalTitle: 'ค้นหาที่อยู่ในเกาหลี (한국 주소 검색)',
         spinBtnMainText: '🎯 กดหมุนวงล้อรับรางวัลเลย!',
         spinBtnSubText: '100% ได้รับรางวัลทุกสิทธิ์ • หมุนได้ 1 ครั้งต่อลิงก์',
         spinBtnChecking: '⏳ กำลังตรวจสอบสิทธิ์และบันทึกข้อมูล...',
@@ -726,18 +640,13 @@
         modalCongratsTitle: '🎉 ยินดีด้วย! คุณได้รับรางวัล',
         modalCustomerLabel: 'ลูกค้า:',
         modalPhoneLabel: 'โทร:',
-        modalAddressLabel: 'ที่อยู่: ',
         modalCopyBtnText: 'คัดลอกข้อความรับรางวัล',
         modalAdminBtnText: 'ติดต่อแอดมิน GAT (ส่งรูปแคปจอ)',
         modalHelperNote: 'ข้อมูลของท่านถูกบันทึกใน Google Sheets เรียบร้อยแล้ว เพื่อเตรียมจัดส่งของรางวัลค่ะ',
         toastEnterName: 'กรุณากรอกชื่อ-นามสกุลก่อนหมุนวงล้อค่ะ ✍️',
         toastEnterPhone: 'กรุณากรอกเบอร์โทรศัพท์ในเกาหลีให้ถูกต้อง (เช่น 010-1234-5678) 📱',
-        toastEnterAddress: 'กรุณาค้นหาและเลือกที่อยู่ในเกาหลีให้เรียบร้อยก่อนค่ะ 📍',
-        toastEnterDetailAddress: 'กรุณากรอกรายละเอียดที่อยู่เพิ่มเติม (เช่น เลขห้อง / ชั้น) 🏠',
         toastCopiedPrize: 'คัดลอกข้อมูลรางวัลแล้ว! ส่งให้แอดมินได้เลย 📋',
-        toastAlreadyUsed: 'ลิงก์นี้ถูกใช้งานไปแล้ว ไม่สามารถหมุนซ้ำได้ 🚫',
-        toastPostcodeFallback: 'ไม่สามารถเปิดระบบค้นหาอัตโนมัติได้ กรุณากรอกรหัสไปรษณีย์และที่อยู่ด้วยตนเอง',
-        toastManualEnabled: 'เปิดโหมดกรอกที่อยู่เองแล้ว กรุณากรอกข้อมูลให้ครบถ้วน ✍️'
+        toastAlreadyUsed: 'ลิงก์นี้ถูกใช้งานไปแล้ว ไม่สามารถหมุนซ้ำได้ 🚫'
       },
       ko: {
         langFlag: '🇹🇭',
@@ -768,14 +677,6 @@
         nameInputPlaceholder: '예: SOMCHAI JAIDEE / 홍길동',
         phoneInputLabel: '📱 연락처 (Phone Number)',
         phoneInputPlaceholder: '010-1234-5678',
-        addressInputLabel: '📍 한국 배송지 주소 (Korea Address)',
-        manualAddrToggle: '직접 입력',
-        searchAddressBtnText: '한국 주소 검색 (우편번호 찾기)',
-        postcodePlaceholder: '우편번호',
-        addressPlaceholder: '위 주소 검색 버튼을 눌러주세요',
-        detailAddressPlaceholder: '상세주소 입력 (예: 101동 502호 / 3층)',
-        addressHelperText: '* 당첨 경품 발송을 위해 정확한 한국 주소를 입력해주세요.',
-        postcodeModalTitle: '한국 주소 검색 (우편번호 찾기)',
         spinBtnMainText: '🎯 룰렛 돌리고 선물 받기!',
         spinBtnSubText: '꽝 없는 100% 당첨 • 링크당 1회만 참여 가능',
         spinBtnChecking: '⏳ 참여 확인 및 결과 저장 중...',
@@ -793,18 +694,13 @@
         modalCongratsTitle: '🎉 축하합니다! 당첨되셨습니다',
         modalCustomerLabel: '고객명:',
         modalPhoneLabel: '연락처:',
-        modalAddressLabel: '배송지: ',
         modalCopyBtnText: '당첨 내역 텍스트 복사하기',
         modalAdminBtnText: 'GAT 관리자 채팅방 바로가기',
         modalHelperNote: '입력하신 정보와 당첨 결과가 시트에 저장되었습니다. 경품 발송을 준비하겠습니다!',
         toastEnterName: '성함을 입력해주세요! ✍️',
         toastEnterPhone: '올바른 한국 전화번호를 입력해주세요 (예: 010-1234-5678) 📱',
-        toastEnterAddress: '주소 검색 버튼으로 배송지 주소를 선택해주세요 📍',
-        toastEnterDetailAddress: '상세주소(동/호수 등)를 입력해주세요 🏠',
         toastCopiedPrize: '당첨 내역이 복사되었습니다! 📋',
-        toastAlreadyUsed: '이미 사용된 링크입니다. 재참여할 수 없습니다 🚫',
-        toastPostcodeFallback: '주소 검색 창을 불러올 수 없어 직접 입력 모드로 전환합니다.',
-        toastManualEnabled: '직접 입력 모드가 활성화되었습니다. 우편번호와 주소를 입력해주세요 ✍️'
+        toastAlreadyUsed: '이미 사용된 링크입니다. 재참여할 수 없습니다 🚫'
       }
     };
 
@@ -860,7 +756,6 @@
             token: currentToken,
             customerName: res.linkInfo.customerName || '-',
             phone: '-',
-            fullAddress: '-',
             captureText: res.linkInfo.wonPrize,
             thName: matchedGift ? matchedGift.thName : res.linkInfo.wonPrize,
             koName: matchedGift ? matchedGift.koName : res.linkInfo.wonPrize,
@@ -896,53 +791,6 @@
       el.value = GAT.formatKoreanPhone(el.value);
     }
 
-    function enableManualAddressMode() {
-      const pc = document.getElementById('customerPostcode');
-      const addr = document.getElementById('customerAddress');
-      pc.readOnly = false;
-      addr.readOnly = false;
-      pc.classList.remove('bg-slate-100');
-      addr.classList.remove('bg-slate-100');
-      pc.classList.add('bg-white');
-      addr.classList.add('bg-white');
-      addr.placeholder = currentLang === 'th' ? 'กรอกที่อยู่ภาษาเกาหลีหรืออังกฤษ' : '도로명 / 지번 주소 입력';
-      pc.focus();
-      GAT.showToast(I18N[currentLang].toastManualEnabled);
-    }
-
-    function openKoreaAddressSearch() {
-      if (tokenStatus !== 'UNUSED') return;
-      if (!(window.daum && window.daum.Postcode)) {
-        GAT.showToast(I18N[currentLang].toastPostcodeFallback);
-        enableManualAddressMode();
-        return;
-      }
-
-      const modal = document.getElementById('postcodeModal');
-      const container = document.getElementById('postcodeEmbedContainer');
-      container.innerHTML = '';
-      modal.classList.add('active');
-
-      new window.daum.Postcode({
-        oncomplete: function (data) {
-          let baseAddr = data.roadAddress || data.jibunAddress || '';
-          if (data.buildingName && data.apartment === 'Y') {
-            baseAddr += ' (' + data.buildingName + ')';
-          }
-          document.getElementById('customerPostcode').value = data.zonecode || '';
-          document.getElementById('customerAddress').value = baseAddr;
-          closeKoreaAddressSearch();
-          document.getElementById('customerDetailAddress').focus();
-        },
-        width: '100%',
-        height: '100%'
-      }).embed(container, { autoClose: false });
-    }
-
-    function closeKoreaAddressSearch() {
-      document.getElementById('postcodeModal').classList.remove('active');
-    }
-
     function shakeField(el) {
       el.classList.remove('shake-error');
       void el.offsetWidth;
@@ -965,15 +813,9 @@
 
       const nameEl = document.getElementById('customerNameInput');
       const phoneEl = document.getElementById('customerPhoneInput');
-      const postcodeEl = document.getElementById('customerPostcode');
-      const addrEl = document.getElementById('customerAddress');
-      const detailEl = document.getElementById('customerDetailAddress');
 
       const customerName = (nameEl.value || '').trim();
       const phone = (phoneEl.value || '').trim();
-      const postcode = (postcodeEl.value || '').trim();
-      const address = (addrEl.value || '').trim();
-      const detailAddress = (detailEl.value || '').trim();
 
       if (!customerName) {
         shakeField(nameEl);
@@ -987,18 +829,6 @@
         return;
       }
 
-      if (!address) {
-        shakeField(addrEl);
-        GAT.showToast(t.toastEnterAddress);
-        return;
-      }
-
-      if (!detailAddress) {
-        shakeField(detailEl);
-        GAT.showToast(t.toastEnterDetailAddress);
-        return;
-      }
-
       isSpinning = true;
       const spinBtn = document.getElementById('spinButton');
       spinBtn.disabled = true;
@@ -1009,9 +839,6 @@
           token: currentToken,
           customerName: customerName,
           phone: phone,
-          postcode: postcode,
-          address: address,
-          detailAddress: detailAddress,
           lang: currentLang
         });
 
@@ -1046,14 +873,10 @@
 
         document.getElementById('wheelCanvas').style.transform = 'rotate(' + currentRotation + 'deg)';
 
-        const fullAddress = (res.result && res.result.fullAddress) ||
-          ('[' + (postcode || '-') + '] ' + address + ' ' + detailAddress);
-
         lastWinTicket = {
           token: currentToken,
           customerName: customerName,
           phone: phone,
-          fullAddress: fullAddress,
           captureText: prize.captureText,
           thName: prize.thName,
           koName: prize.koName,
@@ -1080,7 +903,6 @@
       if (!lastWinTicket) return;
       document.getElementById('modalCustomerName').textContent = lastWinTicket.customerName || '-';
       document.getElementById('modalCustomerPhone').textContent = lastWinTicket.phone || '-';
-      document.getElementById('modalCustomerAddress').textContent = lastWinTicket.fullAddress || '-';
       document.getElementById('modalPrizeEmoji').textContent = lastWinTicket.emoji || '🎁';
       document.getElementById('modalPrizeExactTag').textContent = lastWinTicket.captureText || '-';
       document.getElementById('modalPrizeSubName').textContent =
@@ -1100,7 +922,6 @@
         '🎄 [GAT Lucky Roulette — แจ้งรับของรางวัล]',
         '• ชื่อลูกค้า: ' + lastWinTicket.customerName,
         '• เบอร์โทร: ' + lastWinTicket.phone,
-        '• ที่อยู่จัดส่ง: ' + lastWinTicket.fullAddress,
         '• รางวัลที่ได้รับ: ' + lastWinTicket.captureText,
         '• รายละเอียด: ' + (currentLang === 'th' ? lastWinTicket.thName : lastWinTicket.koName),
         '• รหัสลิงก์: ' + lastWinTicket.token
@@ -1115,7 +936,7 @@
     }
 
     function setFormDisabled(disabled) {
-      const ids = ['customerNameInput', 'customerPhoneInput', 'customerDetailAddress', 'searchAddressBtn', 'manualAddrToggleBtn'];
+      const ids = ['customerNameInput', 'customerPhoneInput'];
       ids.forEach(function (id) {
         const el = document.getElementById(id);
         if (el) el.disabled = disabled;
@@ -1215,16 +1036,6 @@
       document.getElementById('customerNameInput').placeholder = t.nameInputPlaceholder;
       document.getElementById('phoneInputLabel').textContent = t.phoneInputLabel;
       document.getElementById('customerPhoneInput').placeholder = t.phoneInputPlaceholder;
-      document.getElementById('addressInputLabel').textContent = t.addressInputLabel;
-      document.getElementById('manualAddrToggleBtn').textContent = t.manualAddrToggle;
-      document.getElementById('searchAddressBtnText').textContent = t.searchAddressBtnText;
-      document.getElementById('customerPostcode').placeholder = t.postcodePlaceholder;
-      if (document.getElementById('customerAddress').readOnly) {
-        document.getElementById('customerAddress').placeholder = t.addressPlaceholder;
-      }
-      document.getElementById('customerDetailAddress').placeholder = t.detailAddressPlaceholder;
-      document.getElementById('addressHelperText').textContent = t.addressHelperText;
-      document.getElementById('postcodeModalTitle').textContent = t.postcodeModalTitle;
 
       // View ticket button
       const viewBox = document.getElementById('viewMyPrizeBox');
@@ -1289,7 +1100,6 @@
       document.getElementById('modalCongratsTitle').textContent = t.modalCongratsTitle;
       document.getElementById('modalCustomerLabel').textContent = t.modalCustomerLabel;
       document.getElementById('modalPhoneLabel').textContent = t.modalPhoneLabel;
-      document.getElementById('modalAddressLabel').textContent = t.modalAddressLabel;
       document.getElementById('modalCopyBtnText').textContent = t.modalCopyBtnText;
       document.getElementById('modalAdminBtnText').textContent = t.modalAdminBtnText;
       document.getElementById('modalHelperNote').innerHTML = t.modalHelperNote;

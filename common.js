@@ -349,12 +349,9 @@
 
       const customerName = String(params.customerName || "").trim();
       const phone = String(params.phone || "").trim();
-      const postcode = String(params.postcode || "").trim();
-      const address = String(params.address || "").trim();
-      const detailAddress = String(params.detailAddress || "").trim();
       const lang = String(params.lang || "th");
 
-      if (!customerName || !phone || !address) {
+      if (!customerName || !phone) {
         return { ok: false, errorCode: "MISSING_FIELDS", message: "Missing customer info." };
       }
 
@@ -398,19 +395,12 @@
       linkRow.customerName = customerName;
       linkRow.wonPrize = selected.captureText;
 
-      const fullAddress =
-        "[" + (postcode || "-") + "] " + address + (detailAddress ? " " + detailAddress : "");
-
       const resultRow = {
         id: "res-" + Date.now(),
         timestamp: nowIso,
         token: token,
         customerName: customerName,
         phone: phone,
-        postcode: postcode,
-        address: address,
-        detailAddress: detailAddress,
-        fullAddress: fullAddress,
         prizeTag: selected.captureText,
         thName: selected.thName,
         koName: selected.koName,
