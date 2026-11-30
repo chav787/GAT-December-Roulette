@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GAT Lucky Roulette — December Special</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js" async></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&family=Noto+Sans+Thai:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-top: #102a22;
+      --bg-mid: #173c31;
+      --bg-bot: #0c1f1a;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Noto Sans Thai', 'Noto Sans KR', sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+      color: #ffffff;
+      min-height: 100vh;
+      overflow-x: hidden;
+      word-break: keep-all;
+    }
+
+    /* Snowfall */
+    .snow-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -20px;
+      color: rgba(255, 255, 255, 0.85);
+      user-select: none;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(-20px) translateX(0px) rotate(0deg); }
+      50% { transform: translateY(50vh) translateX(14px) rotate(180deg); }
+      100% { transform: translateY(105vh) translateX(-10px) rotate(360deg); }
+    }
+
+    /* Twinkling Christmas Lights */
+    .bulb {
+      width: 11px;
+      height: 15px;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      animation: twinkle 1.6s infinite alternate;
+    }
+    .bulb:nth-child(4n+1) { background: #ff4d4d; box-shadow: 0 0 10px #ff4d4d; animation-delay: 0s; }
+    .bulb:nth-child(4n+2) { background: #ffd43b; box-shadow: 0 0 10px #ffd43b; animation-delay: 0.4s; }
+    .bulb:nth-child(4n+3) { background: #69db7c; box-shadow: 0 0 10px #69db7c; animation-delay: 0.8s; }
+    .bulb:nth-child(4n+4) { background: #74c0fc; box-shadow: 0 0 10px #74c0fc; animation-delay: 1.2s; }
+
+    @keyframes twinkle {
+      0% { opacity: 0.45; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1.08); }
+    }
+
+    /* Roulette Frame */
+    .wheel-wrapper {
+      position: relative;
+      width: 318px;
+      height: 318px;
+      margin: 0 auto;
+    }
+
+    .wheel-outer-ring {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      padding: 12px;
+      background: conic-gradient(
+        from 0deg,
+        #dc2626 0deg 30deg,
+        #fbbf24 30deg 60deg,
+        #15803d 60deg 90deg,
+        #fbbf24 90deg 120deg,
+        #dc2626 120deg 150deg,
+        #fbbf24 150deg 180deg,
+        #15803d 180deg 210deg,
+        #fbbf24 210deg 240deg,
+        #dc2626 240deg 270deg,
+        #fbbf24 270deg 300deg,
+        #15803d 300deg 330deg,
+        #fbbf24 330deg 360deg
+      );
+      box-shadow:
+        0 14px 36px rgba(0, 0, 0, 0.55),
+        0 0 0 4px rgba(254, 240, 138, 0.45),
+        inset 0 0 14px rgba(0, 0, 0, 0.45);
+    }
+
+    .wheel-canvas-holder {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.35);
+    }
+
+    #wheelCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      transition: transform 4.4s cubic-bezier(0.14, 0.86, 0.22, 1);
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      top: -15px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      width: 40px;
+      height: 46px;
+      filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.6));
+    }
+
+    .wheel-center-badge {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fffbeb, #fbbf24 55%, #b45309 100%);
+      border: 4px solid #ffffff;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 15;
+      color: #7f1d1d;
+      font-weight: 900;
+      line-height: 1.05;
+    }
+
+    @keyframes ctaPulseGlow {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 10px 28px rgba(220, 38, 38, 0.65), 0 0 0 0 rgba(251, 191, 36, 0.8);
+      }
+      50% {
+        transform: scale(1.03);
+        box-shadow: 0 14px 36px rgba(220, 38, 38, 0.85), 0 0 0 10px rgba(251, 191, 36, 0);
+      }
+    }
+
+    @keyframes shineSweep {
+      0% { left: -120%; }
+      45%, 100% { left: 140%; }
+    }
+
+    .cta-spin-btn {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 50%, #991b1b 100%);
+      border: 3px solid #fde047;
+      animation: ctaPulseGlow 1.9s infinite ease-in-out;
+    }
+
+    .cta-spin-btn::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 65%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+      transform: skewX(-24deg);
+      animation: shineSweep 2.6s infinite;
+    }
+
+    .cta-spin-btn:disabled {
+      animation: none;
+      background: #4b5563;
+      border-color: #9ca3af;
+      opacity: 0.78;
+      cursor: not-allowed;
+    }
+
+    .cta-spin-btn:disabled::after {
+      display: none;
+    }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(5, 14, 11, 0.86);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.88) translateY(16px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-card {
+      animation: popIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .ticket-perforated {
+      position: relative;
+    }
+    .ticket-perforated::before,
+    .ticket-perforated::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 22px;
+      height: 22px;
+      background: #0f2922;
+      border-radius: 50%;
+      transform: translateY(-50%);
+    }
+    .ticket-perforated::before { left: -11px; }
+    .ticket-perforated::after { right: -11px; }
+
+    @keyframes shakeInput {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .shake-error {
+      animation: shakeInput 0.35s ease;
+      border-color: #ef4444 !important;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.45) !important;
+    }
+  </style>
+</head>
+<body>
+  <!-- Snowfall Background -->
+  <div class="snow-container" id="snowContainer"></div>
+
+  <!-- Main Mobile Container -->
+  <div class="relative z-10 max-w-[440px] mx-auto px-4 pb-12 pt-3">
+    <!-- Top Christmas Bulb String -->
+    <div class="flex justify-between items-center px-2 mb-3" aria-hidden="true">
+      <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+      <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+      <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+    </div>
+
+    <!-- Top Bar: Event Badge & Language Switcher -->
+    <div class="flex items-center justify-between gap-2 mb-4">
+      <div class="inline-flex items-center gap-1.5 bg-red-600/90 border border-amber-300/70 px-3 py-1.5 rounded-full shadow">
+        <span class="text-base">🎄</span>
+        <span id="topBadgeText" class="text-xs font-extrabold tracking-wide text-amber-100">DECEMBER X-MAS SPECIAL</span>
+      </div>
+
+      <button
+        id="langToggleBtn"
+        type="button"
+        onclick="toggleLanguage()"
+        class="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 active:scale-95 transition border border-white/30 px-3.5 py-1.5 rounded-full text-sm font-bold text-white shadow-sm cursor-pointer"
+      >
+        <span id="langFlag">🇰🇷</span>
+        <span id="langLabel">한국어</span>
+      </button>
+    </div>
+
+    <!-- Demo Mode Banner (Only visible when APPS_SCRIPT_URL is empty) -->
+    <div id="demoModeBanner" class="hidden mb-4 bg-amber-500/20 border border-amber-300/60 rounded-xl px-3.5 py-2.5 text-xs text-amber-100 flex items-center justify-between gap-2">
+      <span>🧪 <strong id="demoBannerText">Local Demo Mode (ยังไม่เชื่อมต่อ Google Sheets)</strong></span>
+      <a href="seller.html" class="shrink-0 bg-amber-300 text-slate-950 font-black px-2.5 py-1 rounded-lg no-underline">Seller</a>
+    </div>
+
+    <!-- Hero Title Card -->
+    <header class="text-center mb-4">
+      <p id="heroSubBrand" class="text-amber-300 font-extrabold text-sm tracking-wider uppercase mb-1">
+        🎅 GAT GLOBAL • THANK YOU GIFT
+      </p>
+      <h1 id="heroTitle" class="text-3xl font-black text-white leading-tight drop-shadow-[0_3px_10px_rgba(0,0,0,0.6)]">
+        GAT Lucky Roulette<br />
+        <span class="text-amber-300 text-2xl">วงล้อนำโชคคริสต์มาส 🎁</span>
+      </h1>
+      <p id="heroDesc" class="mt-2.5 text-[15px] leading-relaxed text-emerald-100 font-medium">
+        ขอบคุณลูกค้าที่ซื้อสินค้ากับเราในเดือนธันวาคม<br />
+        กรอกข้อมูลเพื่อรับสิทธิ์หมุนวงล้อ 100% ได้รับรางวัล!
+      </p>
+    </header>
+
+    <!-- Link Ticket & Spin Count Status Pill -->
+    <div class="bg-white/10 backdrop-blur-md border border-amber-300/35 rounded-2xl px-4 py-3 mb-4 flex items-center justify-between shadow-lg">
+      <div>
+        <div id="linkCodeLabel" class="text-xs text-emerald-200 font-semibold">รหัสลิงก์ของคุณ (Link Code)</div>
+        <div id="linkCodeDisplay" class="text-base font-black text-amber-300 tracking-wide">-</div>
+      </div>
+      <div class="text-right">
+        <div id="remainSpinsLabel" class="text-xs text-emerald-200 font-semibold">สถานะสิทธิ์</div>
+        <div id="remainSpinsBadge" class="inline-block mt-0.5 bg-slate-600 text-white font-black text-sm px-3 py-0.5 rounded-full">
+          กำลังโหลด...
+        </div>
+      </div>
+    </div>
+
+    <!-- Missing / Invalid Token Prompt -->
+    <section id="tokenLookupBox" class="hidden bg-red-950/70 backdrop-blur-md border-2 border-red-400/70 rounded-2xl p-4 mb-5 shadow-xl">
+      <div class="text-center mb-3">
+        <div class="text-3xl mb-1">🔒</div>
+        <h2 id="tokenLookupTitle" class="text-lg font-black text-amber-200">กรุณาเข้าใช้งานผ่านลิงก์ของท่าน</h2>
+        <p id="tokenLookupDesc" class="text-xs text-emerald-100 mt-1">
+          ลูกค้าที่สั่งซื้อสินค้าในเดือนธันวาคมจะได้รับลิงก์เฉพาะ 1 ท่าน / 1 สิทธิ์ หรือกรอกรหัสลิงก์ด้านล่าง
+        </p>
+      </div>
+      <div class="flex gap-2">
+        <input
+          id="manualTokenInput"
+          type="text"
+          placeholder="EX. GAT-DEC-DEMO01"
+          class="flex-1 bg-white text-slate-900 font-black uppercase px-3 py-2.5 rounded-xl border-2 border-amber-300 text-sm focus:outline-none"
+        />
+        <button
+          type="button"
+          onclick="submitManualToken()"
+          id="manualTokenBtn"
+          class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm px-4 py-2.5 rounded-xl shrink-0 cursor-pointer"
+        >
+          ยืนยัน
+        </button>
+      </div>
+    </section>
+
+    <!-- Link Already Used / Blocked Banner -->
+    <section id="blockedBanner" class="hidden bg-red-900/80 backdrop-blur-md border-2 border-red-400 rounded-2xl p-4 mb-5 shadow-xl text-center">
+      <div class="text-3xl mb-1" id="blockedEmoji">🚫</div>
+      <h2 id="blockedTitle" class="text-lg font-black text-amber-200">ลิงก์นี้ถูกใช้สิทธิ์ไปแล้ว</h2>
+      <p id="blockedDesc" class="text-xs text-white/90 mt-1 leading-relaxed">
+        1 ลิงก์สามารถหมุนวงล้อได้เพียง 1 ครั้งเท่านั้น ไม่สามารถหมุนซ้ำได้
+      </p>
+      <div id="blockedPrizeBadge" class="hidden mt-3 bg-white/15 border border-amber-300/60 rounded-xl py-2 px-3 text-sm font-black text-amber-300"></div>
+    </section>
+
+    <!-- Customer Info & Korean Address Search Form -->
+    <section id="customerFormSection" class="bg-white/12 backdrop-blur-md border-2 border-amber-300/60 rounded-2xl p-4 mb-5 shadow-xl space-y-3.5">
+      <div class="flex items-center justify-between border-b border-white/15 pb-2">
+        <h2 id="formSectionTitle" class="text-base font-black text-amber-200">
+          📝 กรอกข้อมูลผู้รับของรางวัล
+        </h2>
+        <span id="formRequiredBadge" class="text-[11px] font-bold bg-red-600/80 text-white px-2 py-0.5 rounded-full">จำเป็น</span>
+      </div>
+
+      <!-- 1. Customer Name -->
+      <div>
+        <label for="customerNameInput" id="nameInputLabel" class="block text-sm font-extrabold text-amber-100 mb-1">
+          👤 ชื่อ-นามสกุล (Name)
+        </label>
+        <input
+          id="customerNameInput"
+          type="text"
+          autocomplete="name"
+          placeholder="EX. SOMCHAI JAIDEE"
+          class="w-full bg-white text-slate-900 placeholder-slate-400 font-bold text-base px-3.5 py-2.5 rounded-xl border-2 border-amber-300/80 focus:outline-none focus:ring-4 focus:ring-amber-400/40"
+        />
+      </div>
+
+      <!-- 2. Phone Number -->
+      <div>
+        <label for="customerPhoneInput" id="phoneInputLabel" class="block text-sm font-extrabold text-amber-100 mb-1">
+          📱 เบอร์โทรศัพท์ในเกาหลี (Phone Number)
+        </label>
+        <input
+          id="customerPhoneInput"
+          type="tel"
+          inputmode="numeric"
+          autocomplete="tel"
+          placeholder="010-1234-5678"
+          oninput="handlePhoneInput(this)"
+          class="w-full bg-white text-slate-900 placeholder-slate-400 font-bold text-base px-3.5 py-2.5 rounded-xl border-2 border-amber-300/80 focus:outline-none focus:ring-4 focus:ring-amber-400/40"
+        />
+      </div>
+
+      <!-- 3. Korea Address Search -->
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <label id="addressInputLabel" class="block text-sm font-extrabold text-amber-100">
+            📍 ที่อยู่จัดส่งในเกาหลี (Korea Address)
+          </label>
+          <button
+            type="button"
+            onclick="enableManualAddressMode()"
+            id="manualAddrToggleBtn"
+            class="text-[11px] underline text-amber-200/80 hover:text-amber-200 cursor-pointer"
+          >
+            กรอกเอง
+          </button>
+        </div>
+
+        <button
+          id="searchAddressBtn"
+          type="button"
+          onclick="openKoreaAddressSearch()"
+          class="w-full mb-2 py-2.5 px-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm shadow flex items-center justify-center gap-2 active:scale-95 transition cursor-pointer"
+        >
+          <span>🔍</span>
+          <span id="searchAddressBtnText">ค้นหาที่อยู่ในเกาหลี (Address Search)</span>
+        </button>
+
+        <div class="grid grid-cols-3 gap-2 mb-2">
+          <input
+            id="customerPostcode"
+            type="text"
+            readonly
+            placeholder="รหัสไปรษณีย์"
+            class="col-span-1 bg-slate-100 text-slate-900 placeholder-slate-400 font-black text-sm px-3 py-2.5 rounded-xl border-2 border-amber-200/70 focus:outline-none"
+          />
+          <input
+            id="customerAddress"
+            type="text"
+            readonly
+            placeholder="กดปุ่มค้นหาที่อยู่ด้านบน"
+            class="col-span-2 bg-slate-100 text-slate-900 placeholder-slate-400 font-bold text-sm px-3 py-2.5 rounded-xl border-2 border-amber-200/70 focus:outline-none"
+          />
+        </div>
+
+        <input
+          id="customerDetailAddress"
+          type="text"
+          placeholder="รายละเอียดเพิ่มเติม เช่น อาคาร / ชั้น / เลขห้อง (เช่น 301호)"
+          class="w-full bg-white text-slate-900 placeholder-slate-400 font-bold text-sm px-3.5 py-2.5 rounded-xl border-2 border-amber-300/80 focus:outline-none focus:ring-4 focus:ring-amber-400/40"
+        />
+        <p id="addressHelperText" class="mt-1.5 text-[11px] text-emerald-100/90 leading-relaxed">
+          * ใช้สำหรับจัดส่งของรางวัลให้ถึงมือลูกค้าในเกาหลีอย่างถูกต้อง
+        </p>
+      </div>
+    </section>
+
+    <!-- Roulette Wheel Section -->
+    <section class="mb-5">
+      <div class="wheel-wrapper">
+        <div class="wheel-pointer">
+          <svg viewBox="0 0 40 46" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20 45L4 14C4 6.8203 11.1634 1 20 1C28.8366 1 36 6.8203 36 14L20 45Z" fill="#DC2626" stroke="#FEF08A" stroke-width="3"/>
+            <circle cx="20" cy="14" r="5.5" fill="#FEF08A"/>
+          </svg>
+        </div>
+
+        <div class="wheel-outer-ring">
+          <div class="wheel-canvas-holder">
+            <canvas id="wheelCanvas" width="600" height="600"></canvas>
+          </div>
+        </div>
+
+        <div class="wheel-center-badge">
+          <span class="text-[11px] tracking-tighter">GAT</span>
+          <span class="text-lg">🎄</span>
+          <span class="text-[10px]">LUCKY</span>
+        </div>
+      </div>
+
+      <!-- Emphasized Spin CTA Button -->
+      <div class="mt-6">
+        <button
+          id="spinButton"
+          type="button"
+          onclick="startSpin()"
+          class="cta-spin-btn w-full py-4 px-5 rounded-2xl text-white font-black shadow-2xl active:scale-95 transition flex flex-col items-center justify-center cursor-pointer"
+        >
+          <span id="spinBtnMainText" class="text-xl tracking-wide drop-shadow">
+            🎯 กดหมุนวงล้อรับรางวัลเลย!
+          </span>
+          <span id="spinBtnSubText" class="text-xs text-amber-200 font-bold mt-0.5">
+            100% ได้รับรางวัลทุกสิทธิ์ • หมุนได้ 1 ครั้งต่อลิงก์
+          </span>
+        </button>
+      </div>
+
+      <!-- Re-open Ticket Button -->
+      <div id="viewMyPrizeBox" class="hidden mt-3">
+        <button
+          type="button"
+          onclick="openPrizeModal()"
+          class="w-full py-3.5 px-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-base shadow-lg border-2 border-white flex items-center justify-center gap-2 active:scale-95 transition cursor-pointer"
+        >
+          <span>🎟️</span>
+          <span id="reopenTicketBtnText">ดูหน้าคูปองที่ได้รับ (แคปหน้าจอส่งแอดมิน)</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Live Prize Inventory Board (Configured by Seller) -->
+    <section class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 mb-5 shadow-xl">
+      <div class="flex items-center justify-between mb-3">
+        <h2 id="inventoryTitle" class="text-lg font-black text-white flex items-center gap-2">
+          <span>🎁</span>
+          <span>รายการของรางวัล</span>
+        </h2>
+        <span id="inventorySubBadge" class="text-xs font-bold bg-emerald-500/25 text-emerald-200 border border-emerald-400/40 px-2.5 py-1 rounded-full">
+          100% ได้รับรางวัล
+        </span>
+      </div>
+
+      <div id="voucherBundleBox" class="hidden bg-gradient-to-r from-emerald-900/80 to-teal-900/80 border-2 border-amber-300/70 rounded-xl p-3.5 mb-3">
+        <div id="voucherBundleTitle" class="text-base font-black text-amber-300">
+          🎟️ คูปองเงินสด (Voucher)
+        </div>
+        <div id="voucherBundleListText" class="text-xs text-emerald-100 mt-1 leading-relaxed"></div>
+      </div>
+
+      <div id="physicalInventoryList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- Contact Admin Button -->
+    <section class="mb-6">
+      <a
+        id="mainMessengerLink"
+        href="https://m.me/1492808077705478"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="w-full py-4 px-5 rounded-2xl bg-[#0084FF] hover:bg-[#0073e6] text-white font-black text-lg shadow-xl border-2 border-white/80 flex items-center justify-center gap-2.5 active:scale-95 transition no-underline"
+      >
+        <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+          <path d="M12 2C6.36 2 2 6.13 2 11.7c0 2.91 1.19 5.44 3.14 7.17.16.13.26.35.27.57l.05 1.78c.04.57.61.94 1.13.71l1.98-.87c.17-.08.36-.1.55-.06.91.25 1.87.38 2.88.38 5.64 0 10-4.13 10-9.7C22 6.13 17.64 2 12 2zm5.89 7.57-2.89 4.58c-.46.73-1.44.91-2.12.39l-2.3-1.72a.6.6 0 0 0-.72 0l-3.1 2.35c-.41.31-.95-.18-.68-.62l2.89-4.58c.46-.73 1.44-.91 2.12-.39l2.3 1.72c.21.16.51.16.72 0l3.1-2.35c.41-.31.95.18.68.62z"/>
+        </svg>
+        <span id="mainContactAdminText">ติดต่อแอดมิน GAT (ส่งภาพรับรางวัล)</span>
+      </a>
+    </section>
+
+    <footer class="pt-3 border-t border-white/15 flex items-center justify-between text-xs text-white/50">
+      <span>GAT December Lucky Roulette</span>
+      <a href="seller.html" class="text-amber-300/80 hover:text-amber-200 underline">Seller Admin</a>
+    </footer>
+  </div>
+
+  <!-- KAKAO/DAUM KOREA ADDRESS SEARCH MODAL -->
+  <div id="postcodeModal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-card w-full max-w-[420px] bg-white text-slate-900 rounded-2xl overflow-hidden shadow-2xl border-2 border-amber-400">
+      <div class="bg-[#173c31] text-white px-4 py-3 flex items-center justify-between">
+        <div class="font-black text-sm flex items-center gap-2">
+          <span>📍</span>
+          <span id="postcodeModalTitle">ค้นหาที่อยู่ในเกาหลี (한국 주소 검색)</span>
+        </div>
+        <button
+          type="button"
+          onclick="closeKoreaAddressSearch()"
+          class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-black text-sm flex items-center justify-center cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+      <div id="postcodeEmbedContainer" class="w-full h-[430px] bg-white"></div>
+    </div>
+  </div>
+
+  <!-- PRIZE CAPTURE MODAL -->
+  <div id="prizeModal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-card w-full max-w-[410px] bg-gradient-to-b from-[#173d31] to-[#0d241d] border-2 border-amber-300 rounded-3xl p-5 shadow-[0_20px_60px_rgba(0,0,0,0.85)] text-center relative">
+      <button
+        type="button"
+        onclick="closePrizeModal()"
+        aria-label="Close"
+        class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white font-black text-base flex items-center justify-center cursor-pointer"
+      >
+        ✕
+      </button>
+
+      <div class="inline-flex items-center gap-1.5 bg-red-600 text-white text-xs font-black px-3.5 py-1.5 rounded-full border border-amber-300 mb-3 shadow">
+        <span>📸</span>
+        <span id="modalCaptureBadge">แคปหน้าจอนี้ส่งให้แอดมิน GAT</span>
+      </div>
+
+      <h2 id="modalCongratsTitle" class="text-2xl font-black text-amber-300 leading-snug">
+        🎉 ยินดีด้วย! คุณได้รับรางวัล
+      </h2>
+
+      <!-- Capture Ticket Card -->
+      <div class="ticket-perforated mt-3.5 bg-white text-slate-900 rounded-2xl p-4 shadow-xl border-2 border-amber-400">
+        <div class="text-xs font-extrabold text-emerald-700 uppercase tracking-wider">
+          GAT DECEMBER LUCKY TICKET
+        </div>
+
+        <div class="mt-2 bg-slate-100 rounded-xl py-2 px-3 border border-slate-200 text-left space-y-1">
+          <div class="flex justify-between gap-2 text-xs">
+            <span id="modalCustomerLabel" class="font-bold text-slate-500">ลูกค้า:</span>
+            <span id="modalCustomerName" class="font-black text-slate-900 text-right">-</span>
+          </div>
+          <div class="flex justify-between gap-2 text-xs">
+            <span id="modalPhoneLabel" class="font-bold text-slate-500">โทร:</span>
+            <span id="modalCustomerPhone" class="font-bold text-slate-800 text-right">-</span>
+          </div>
+          <div class="text-xs pt-1 border-t border-slate-200">
+            <span id="modalAddressLabel" class="font-bold text-slate-500">ที่อยู่: </span>
+            <span id="modalCustomerAddress" class="font-bold text-slate-800 break-words">-</span>
+          </div>
+        </div>
+
+        <div class="my-3 py-3 px-2.5 bg-amber-50 border-2 border-dashed border-red-400 rounded-xl">
+          <div class="text-3xl mb-1" id="modalPrizeEmoji">🎁</div>
+          <div id="modalPrizeExactTag" class="text-xl font-black text-red-600 leading-snug break-words">
+            -
+          </div>
+          <div id="modalPrizeSubName" class="text-sm font-extrabold text-slate-700 mt-1">
+            -
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between text-xs font-bold text-slate-500 pt-1 border-t border-slate-200">
+          <span id="modalTicketLink">CODE: -</span>
+          <span id="modalTicketTime">-</span>
+        </div>
+      </div>
+
+      <div class="mt-4 space-y-2.5">
+        <button
+          type="button"
+          onclick="copyPrizeClaimText()"
+          class="w-full py-3.5 px-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-base shadow-lg flex items-center justify-center gap-2 active:scale-95 transition cursor-pointer"
+        >
+          <span>📋</span>
+          <span id="modalCopyBtnText">คัดลอกข้อความรับรางวัล</span>
+        </button>
+
+        <a
+          id="modalMessengerLink"
+          href="https://m.me/1492808077705478"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="w-full py-3.5 px-4 rounded-2xl bg-[#0084FF] hover:bg-[#0073e6] text-white font-black text-base shadow-lg border border-white/50 flex items-center justify-center gap-2 active:scale-95 transition no-underline"
+        >
+          <span>💬</span>
+          <span id="modalAdminBtnText">ติดต่อแอดมิน GAT (ส่งรูปแคปจอ)</span>
+        </a>
+      </div>
+
+      <p id="modalHelperNote" class="mt-3 text-xs text-emerald-100/90 leading-relaxed">
+        ข้อมูลของท่านถูกบันทึกในระบบแล้ว เพื่อเตรียมจัดส่งของรางวัลค่ะ
+      </p>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div
+    id="toastBox"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[10000] hidden bg-slate-950/95 text-amber-200 border border-amber-300 px-5 py-3 rounded-2xl text-sm font-extrabold shadow-2xl text-center max-w-[90vw]"
+  ></div>
+
+  <script src="config.js"></script>
+  <script src="assets/common.js"></script>
+  <script>
+    const I18N = {
+      th: {
+        langFlag: '🇰🇷',
+        langLabel: '한국어',
+        topBadgeText: 'DECEMBER X-MAS SPECIAL',
+        heroSubBrand: '🎅 GAT GLOBAL • THANK YOU GIFT',
+        heroTitleMain: 'GAT Lucky Roulette',
+        heroDesc: 'ขอบคุณลูกค้าที่ซื้อสินค้ากับเราในเดือนธันวาคม<br />กรอกข้อมูลเพื่อรับสิทธิ์หมุนวงล้อ 100% ได้รับรางวัล!',
+        linkCodeLabel: 'รหัสลิงก์ของคุณ (Link Code)',
+        remainSpinsLabel: 'สถานะสิทธิ์',
+        statusUnused: 'พร้อมหมุน (1/1)',
+        statusUsed: 'ใช้สิทธิ์แล้ว',
+        statusBlocked: 'ลิงก์ถูกระงับ',
+        statusInvalid: 'ไม่พบรหัสลิงก์',
+        statusLoading: 'กำลังตรวจสอบ...',
+        tokenLookupTitle: 'กรุณาเข้าใช้งานผ่านลิงก์เฉพาะของท่าน',
+        tokenLookupDesc: 'ลูกค้าแต่ละท่านจะได้รับลิงก์สำหรับหมุน 1 ครั้ง หากมีรหัสลิงก์สามารถกรอกด้านล่างได้ค่ะ',
+        manualTokenBtn: 'ตรวจสอบ',
+        blockedTitleUsed: 'ลิงก์นี้ถูกใช้สิทธิ์ไปแล้ว',
+        blockedDescUsed: '1 ลิงก์สามารถหมุนวงล้อได้เพียง 1 ครั้งเท่านั้น ระบบได้บันทึกรางวัลของท่านเรียบร้อยแล้ว',
+        blockedTitleBlocked: 'ลิงก์นี้ถูกระงับการใช้งาน',
+        blockedDescBlocked: 'กรุณาติดต่อแอดมิน GAT เพื่อสอบถามรายละเอียดเพิ่มเติม',
+        blockedTitleClosed: 'ปิดกิจกรรมชั่วคราว',
+        blockedDescClosed: 'ขณะนี้กิจกรรมหยุดรับสิทธิ์ชั่วคราว กรุณาติดต่อแอดมินค่ะ',
+        formSectionTitle: '📝 กรอกข้อมูลผู้รับของรางวัล',
+        formRequiredBadge: 'จำเป็น',
+        nameInputLabel: '👤 ชื่อ-นามสกุล (Name)',
+        nameInputPlaceholder: 'เช่น SOMCHAI JAIDEE / สมชาย ใจดี',
+        phoneInputLabel: '📱 เบอร์โทรศัพท์ในเกาหลี (Phone Number)',
+        phoneInputPlaceholder: '010-1234-5678',
+        addressInputLabel: '📍 ที่อยู่จัดส่งในเกาหลี (Korea Address)',
+        manualAddrToggle: 'กรอกเอง',
+        searchAddressBtnText: 'ค้นหาที่อยู่ในเกาหลี (Address Search)',
+        postcodePlaceholder: 'รหัสไปรษณีย์',
+        addressPlaceholder: 'กดปุ่มค้นหาที่อยู่ด้านบน',
+        detailAddressPlaceholder: 'รายละเอียดเพิ่มเติม เช่น อาคาร / ชั้น / เลขห้อง (เช่น 301호)',
+        addressHelperText: '* ใช้สำหรับจัดส่งของรางวัลให้ถึงมือลูกค้าในเกาหลีอย่างถูกต้อง',
+        postcodeModalTitle: 'ค้นหาที่อยู่ในเกาหลี (한국 주소 검색)',
+        spinBtnMainText: '🎯 กดหมุนวงล้อรับรางวัลเลย!',
+        spinBtnSubText: '100% ได้รับรางวัลทุกสิทธิ์ • หมุนได้ 1 ครั้งต่อลิงก์',
+        spinBtnChecking: '⏳ กำลังตรวจสอบสิทธิ์และบันทึกข้อมูล...',
+        spinBtnDoneText: '✅ คุณใช้สิทธิ์หมุนวงล้อเรียบร้อยแล้ว',
+        spinBtnDoneSub: 'ลิงก์นี้ไม่สามารถหมุนซ้ำได้อีก',
+        spinBtnBlockedText: '🔒 ไม่สามารถหมุนวงล้อได้',
+        spinBtnBlockedSub: 'กรุณาเข้าใช้งานด้วยลิงก์ที่ยังไม่ได้ใช้งาน',
+        reopenTicketBtnText: 'ดูหน้าคูปองที่ได้รับ (แคปหน้าจอส่งแอดมิน)',
+        inventoryTitle: 'รายการของรางวัล',
+        inventorySubBadge: '100% ได้รับรางวัล',
+        voucherBundleTitle: '🎟️ คูปองเงินสด (Voucher)',
+        physicalTagBadge: 'ของรางวัลใหญ่',
+        mainContactAdminText: 'ติดต่อแอดมิน GAT (ส่งภาพรับรางวัล)',
+        modalCaptureBadge: 'แคปหน้าจอนี้ส่งให้แอดมิน GAT',
+        modalCongratsTitle: '🎉 ยินดีด้วย! คุณได้รับรางวัล',
+        modalCustomerLabel: 'ลูกค้า:',
+        modalPhoneLabel: 'โทร:',
+        modalAddressLabel: 'ที่อยู่: ',
+        modalCopyBtnText: 'คัดลอกข้อความรับรางวัล',
+        modalAdminBtnText: 'ติดต่อแอดมิน GAT (ส่งรูปแคปจอ)',
+        modalHelperNote: 'ข้อมูลของท่านถูกบันทึกใน Google Sheets เรียบร้อยแล้ว เพื่อเตรียมจัดส่งของรางวัลค่ะ',
+        toastEnterName: 'กรุณากรอกชื่อ-นามสกุลก่อนหมุนวงล้อค่ะ ✍️',
+        toastEnterPhone: 'กรุณากรอกเบอร์โทรศัพท์ในเกาหลีให้ถูกต้อง (เช่น 010-1234-5678) 📱',
+        toastEnterAddress: 'กรุณาค้นหาและเลือกที่อยู่ในเกาหลีให้เรียบร้อยก่อนค่ะ 📍',
+        toastEnterDetailAddress: 'กรุณากรอกรายละเอียดที่อยู่เพิ่มเติม (เช่น เลขห้อง / ชั้น) 🏠',
+        toastCopiedPrize: 'คัดลอกข้อมูลรางวัลแล้ว! ส่งให้แอดมินได้เลย 📋',
+        toastAlreadyUsed: 'ลิงก์นี้ถูกใช้งานไปแล้ว ไม่สามารถหมุนซ้ำได้ 🚫',
+        toastPostcodeFallback: 'ไม่สามารถเปิดระบบค้นหาอัตโนมัติได้ กรุณากรอกรหัสไปรษณีย์และที่อยู่ด้วยตนเอง',
+        toastManualEnabled: 'เปิดโหมดกรอกที่อยู่เองแล้ว กรุณากรอกข้อมูลให้ครบถ้วน ✍️'
+      },
+      ko: {
+        langFlag: '🇹🇭',
+        langLabel: 'ภาษาไทย',
+        topBadgeText: 'DECEMBER X-MAS SPECIAL',
+        heroSubBrand: '🎅 GAT GLOBAL • 구매 감사 크리스마스 이벤트',
+        heroTitleMain: 'GAT Lucky Roulette',
+        heroDesc: '12월 구매 고객님을 위한 특별 감사 룰렛 이벤트<br />정보 입력 후 100% 당첨 행운을 받아보세요!',
+        linkCodeLabel: '참여 링크 코드 (Link Code)',
+        remainSpinsLabel: '참여 상태',
+        statusUnused: '참여 가능 (1/1)',
+        statusUsed: '참여 완료',
+        statusBlocked: '차단된 링크',
+        statusInvalid: '유효하지 않은 코드',
+        statusLoading: '확인 중...',
+        tokenLookupTitle: '전용 참여 링크로 접속해주세요',
+        tokenLookupDesc: '12월 구매 고객님께 발급된 1회용 링크 또는 코드를 아래에 입력해주세요.',
+        manualTokenBtn: '확인',
+        blockedTitleUsed: '이미 사용된 링크입니다',
+        blockedDescUsed: '1인 1회만 참여 가능하며, 이미 당첨 처리가 완료되었습니다.',
+        blockedTitleBlocked: '사용이 제한된 링크입니다',
+        blockedDescBlocked: '자세한 내용은 GAT 관리자에게 문의해주세요.',
+        blockedTitleClosed: '이벤트가 일시 중단되었습니다',
+        blockedDescClosed: '현재 이벤트가 중단 상태입니다. 관리자에게 문의해주세요.',
+        formSectionTitle: '📝 경품 수령 정보 입력',
+        formRequiredBadge: '필수',
+        nameInputLabel: '👤 성함 (Name)',
+        nameInputPlaceholder: '예: SOMCHAI JAIDEE / 홍길동',
+        phoneInputLabel: '📱 연락처 (Phone Number)',
+        phoneInputPlaceholder: '010-1234-5678',
+        addressInputLabel: '📍 한국 배송지 주소 (Korea Address)',
+        manualAddrToggle: '직접 입력',
+        searchAddressBtnText: '한국 주소 검색 (우편번호 찾기)',
+        postcodePlaceholder: '우편번호',
+        addressPlaceholder: '위 주소 검색 버튼을 눌러주세요',
+        detailAddressPlaceholder: '상세주소 입력 (예: 101동 502호 / 3층)',
+        addressHelperText: '* 당첨 경품 발송을 위해 정확한 한국 주소를 입력해주세요.',
+        postcodeModalTitle: '한국 주소 검색 (우편번호 찾기)',
+        spinBtnMainText: '🎯 룰렛 돌리고 선물 받기!',
+        spinBtnSubText: '꽝 없는 100% 당첨 • 링크당 1회만 참여 가능',
+        spinBtnChecking: '⏳ 참여 확인 및 결과 저장 중...',
+        spinBtnDoneText: '✅ 이미 참여가 완료된 링크입니다',
+        spinBtnDoneSub: '동일 링크로 중복 참여가 불가합니다',
+        spinBtnBlockedText: '🔒 룰렛 참여 불가',
+        spinBtnBlockedSub: '유효한 미사용 링크로 접속해주세요',
+        reopenTicketBtnText: '내 당첨 쿠폰 화면 열기 (캡처용)',
+        inventoryTitle: '당첨 상품 안내',
+        inventorySubBadge: '100% 당첨',
+        voucherBundleTitle: '🎟️ 모바일 교환권 쿠폰 (Voucher)',
+        physicalTagBadge: '스페셜 경품',
+        mainContactAdminText: 'GAT 관리자 문의하기 (당첨 캡처 전송)',
+        modalCaptureBadge: '이 화면을 캡처해 GAT 관리자에게 보내주세요',
+        modalCongratsTitle: '🎉 축하합니다! 당첨되셨습니다',
+        modalCustomerLabel: '고객명:',
+        modalPhoneLabel: '연락처:',
+        modalAddressLabel: '배송지: ',
+        modalCopyBtnText: '당첨 내역 텍스트 복사하기',
+        modalAdminBtnText: 'GAT 관리자 채팅방 바로가기',
+        modalHelperNote: '입력하신 정보와 당첨 결과가 시트에 저장되었습니다. 경품 발송을 준비하겠습니다!',
+        toastEnterName: '성함을 입력해주세요! ✍️',
+        toastEnterPhone: '올바른 한국 전화번호를 입력해주세요 (예: 010-1234-5678) 📱',
+        toastEnterAddress: '주소 검색 버튼으로 배송지 주소를 선택해주세요 📍',
+        toastEnterDetailAddress: '상세주소(동/호수 등)를 입력해주세요 🏠',
+        toastCopiedPrize: '당첨 내역이 복사되었습니다! 📋',
+        toastAlreadyUsed: '이미 사용된 링크입니다. 재참여할 수 없습니다 🚫',
+        toastPostcodeFallback: '주소 검색 창을 불러올 수 없어 직접 입력 모드로 전환합니다.',
+        toastManualEnabled: '직접 입력 모드가 활성화되었습니다. 우편번호와 주소를 입력해주세요 ✍️'
+      }
+    };
+
+    const urlParams = new URLSearchParams(window.location.search);
+    let currentToken = (urlParams.get('token') || urlParams.get('code') || '').trim().toUpperCase();
+    let currentLang = 'th';
+    let isSpinning = false;
+    let currentRotation = 0;
+
+    let activeGifts = [];
+    let publicConfig = {};
+    let tokenStatus = 'LOADING'; // UNUSED | USED | BLOCKED | INVALID | NO_TOKEN | EVENT_CLOSED
+    let lastWinTicket = null;
+
+    function getLocalReceiptKey(token) {
+      return 'gat_dec_receipt_' + (token || 'NONE');
+    }
+
+    function loadSavedReceipt(token) {
+      try {
+        const raw = localStorage.getItem(getLocalReceiptKey(token));
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveReceipt(token, receiptObj) {
+      try {
+        localStorage.setItem(getLocalReceiptKey(token), JSON.stringify(receiptObj));
+      } catch (e) {}
+    }
+
+    async function loadCustomerState() {
+      try {
+        const res = await GAT.apiGet('initCustomer', { token: currentToken });
+        if (!res || !res.ok) {
+          throw new Error((res && res.message) || 'Failed to load');
+        }
+
+        activeGifts = Array.isArray(res.gifts) ? res.gifts : [];
+        publicConfig = res.config || {};
+        tokenStatus = publicConfig.eventActive === false ? 'EVENT_CLOSED' : (res.tokenStatus || 'NO_TOKEN');
+
+        const savedLocal = currentToken ? loadSavedReceipt(currentToken) : null;
+        if (savedLocal) {
+          lastWinTicket = savedLocal;
+        } else if (res.linkInfo && res.linkInfo.wonPrize) {
+          const matchedGift = activeGifts.find(function (g) {
+            return g.captureText === res.linkInfo.wonPrize;
+          });
+          lastWinTicket = {
+            token: currentToken,
+            customerName: res.linkInfo.customerName || '-',
+            phone: '-',
+            fullAddress: '-',
+            captureText: res.linkInfo.wonPrize,
+            thName: matchedGift ? matchedGift.thName : res.linkInfo.wonPrize,
+            koName: matchedGift ? matchedGift.koName : res.linkInfo.wonPrize,
+            emoji: matchedGift ? matchedGift.emoji : '🎁',
+            date: res.linkInfo.usedAt ? String(res.linkInfo.usedAt).slice(0, 10) : new Date().toLocaleDateString('en-CA')
+          };
+        } else {
+          lastWinTicket = null;
+        }
+
+        if (res.demoMode) {
+          document.getElementById('demoModeBanner').classList.remove('hidden');
+        }
+      } catch (err) {
+        activeGifts = JSON.parse(JSON.stringify(window.APP_CONFIG.DEFAULT_GIFTS));
+        tokenStatus = currentToken ? 'INVALID' : 'NO_TOKEN';
+        GAT.showToast('Connection error: ' + err.message);
+      }
+
+      GAT.drawRouletteWheel(document.getElementById('wheelCanvas'), activeGifts);
+      refreshUI();
+    }
+
+    function submitManualToken() {
+      const val = (document.getElementById('manualTokenInput').value || '').trim().toUpperCase();
+      if (!val) return;
+      const nextUrl = new URL(window.location.href);
+      nextUrl.searchParams.set('token', val);
+      window.location.href = nextUrl.toString();
+    }
+
+    function handlePhoneInput(el) {
+      el.value = GAT.formatKoreanPhone(el.value);
+    }
+
+    function enableManualAddressMode() {
+      const pc = document.getElementById('customerPostcode');
+      const addr = document.getElementById('customerAddress');
+      pc.readOnly = false;
+      addr.readOnly = false;
+      pc.classList.remove('bg-slate-100');
+      addr.classList.remove('bg-slate-100');
+      pc.classList.add('bg-white');
+      addr.classList.add('bg-white');
+      addr.placeholder = currentLang === 'th' ? 'กรอกที่อยู่ภาษาเกาหลีหรืออังกฤษ' : '도로명 / 지번 주소 입력';
+      pc.focus();
+      GAT.showToast(I18N[currentLang].toastManualEnabled);
+    }
+
+    function openKoreaAddressSearch() {
+      if (tokenStatus !== 'UNUSED') return;
+      if (!(window.daum && window.daum.Postcode)) {
+        GAT.showToast(I18N[currentLang].toastPostcodeFallback);
+        enableManualAddressMode();
+        return;
+      }
+
+      const modal = document.getElementById('postcodeModal');
+      const container = document.getElementById('postcodeEmbedContainer');
+      container.innerHTML = '';
+      modal.classList.add('active');
+
+      new window.daum.Postcode({
+        oncomplete: function (data) {
+          let baseAddr = data.roadAddress || data.jibunAddress || '';
+          if (data.buildingName && data.apartment === 'Y') {
+            baseAddr += ' (' + data.buildingName + ')';
+          }
+          document.getElementById('customerPostcode').value = data.zonecode || '';
+          document.getElementById('customerAddress').value = baseAddr;
+          closeKoreaAddressSearch();
+          document.getElementById('customerDetailAddress').focus();
+        },
+        width: '100%',
+        height: '100%'
+      }).embed(container, { autoClose: false });
+    }
+
+    function closeKoreaAddressSearch() {
+      document.getElementById('postcodeModal').classList.remove('active');
+    }
+
+    function shakeField(el) {
+      el.classList.remove('shake-error');
+      void el.offsetWidth;
+      el.classList.add('shake-error');
+      el.focus();
+    }
+
+    async function startSpin() {
+      if (isSpinning) return;
+      const t = I18N[currentLang];
+
+      if (tokenStatus !== 'UNUSED') {
+        if (tokenStatus === 'USED' && lastWinTicket) {
+          openPrizeModal();
+        } else {
+          GAT.showToast(t.toastAlreadyUsed);
+        }
+        return;
+      }
+
+      const nameEl = document.getElementById('customerNameInput');
+      const phoneEl = document.getElementById('customerPhoneInput');
+      const postcodeEl = document.getElementById('customerPostcode');
+      const addrEl = document.getElementById('customerAddress');
+      const detailEl = document.getElementById('customerDetailAddress');
+
+      const customerName = (nameEl.value || '').trim();
+      const phone = (phoneEl.value || '').trim();
+      const postcode = (postcodeEl.value || '').trim();
+      const address = (addrEl.value || '').trim();
+      const detailAddress = (detailEl.value || '').trim();
+
+      if (!customerName) {
+        shakeField(nameEl);
+        GAT.showToast(t.toastEnterName);
+        return;
+      }
+
+      if (!GAT.isValidKoreanPhone(phone)) {
+        shakeField(phoneEl);
+        GAT.showToast(t.toastEnterPhone);
+        return;
+      }
+
+      if (!address) {
+        shakeField(addrEl);
+        GAT.showToast(t.toastEnterAddress);
+        return;
+      }
+
+      if (!detailAddress) {
+        shakeField(detailEl);
+        GAT.showToast(t.toastEnterDetailAddress);
+        return;
+      }
+
+      isSpinning = true;
+      const spinBtn = document.getElementById('spinButton');
+      spinBtn.disabled = true;
+      document.getElementById('spinBtnMainText').textContent = t.spinBtnChecking;
+
+      try {
+        const res = await GAT.apiPost('spin', {
+          token: currentToken,
+          customerName: customerName,
+          phone: phone,
+          postcode: postcode,
+          address: address,
+          detailAddress: detailAddress,
+          lang: currentLang
+        });
+
+        if (!res || !res.ok) {
+          if (res && res.errorCode === 'ALREADY_USED') {
+            tokenStatus = 'USED';
+            GAT.showToast(t.toastAlreadyUsed);
+          } else {
+            GAT.showToast((res && res.message) || 'Error');
+          }
+          isSpinning = false;
+          refreshUI();
+          return;
+        }
+
+        const prize = res.prize;
+        let sliceIndex = activeGifts.findIndex(function (g) {
+          return g.id === prize.id || g.captureText === prize.captureText;
+        });
+        if (sliceIndex < 0) sliceIndex = 0;
+
+        const sliceCount = Math.max(1, activeGifts.length);
+        const sliceDeg = 360 / sliceCount;
+        const sliceCenterDeg = sliceIndex * sliceDeg + sliceDeg / 2;
+        const targetAngleMod = (360 - sliceCenterDeg) % 360;
+        const currentMod = ((currentRotation % 360) + 360) % 360;
+        let delta = targetAngleMod - currentMod;
+        if (delta < 0) delta += 360;
+
+        const jitter = (Math.random() - 0.5) * (sliceDeg * 0.42);
+        currentRotation += 360 * 6 + delta + jitter;
+
+        document.getElementById('wheelCanvas').style.transform = 'rotate(' + currentRotation + 'deg)';
+
+        const fullAddress = (res.result && res.result.fullAddress) ||
+          ('[' + (postcode || '-') + '] ' + address + ' ' + detailAddress);
+
+        lastWinTicket = {
+          token: currentToken,
+          customerName: customerName,
+          phone: phone,
+          fullAddress: fullAddress,
+          captureText: prize.captureText,
+          thName: prize.thName,
+          koName: prize.koName,
+          emoji: prize.emoji || '🎁',
+          date: (res.result && res.result.timestamp) || new Date().toLocaleDateString('en-CA')
+        };
+        saveReceipt(currentToken, lastWinTicket);
+
+        // Lock immediately after spin completes animation
+        setTimeout(function () {
+          tokenStatus = 'USED';
+          isSpinning = false;
+          refreshUI();
+          openPrizeModal();
+        }, 4500);
+      } catch (err) {
+        isSpinning = false;
+        GAT.showToast('Error: ' + err.message);
+        refreshUI();
+      }
+    }
+
+    function openPrizeModal() {
+      if (!lastWinTicket) return;
+      document.getElementById('modalCustomerName').textContent = lastWinTicket.customerName || '-';
+      document.getElementById('modalCustomerPhone').textContent = lastWinTicket.phone || '-';
+      document.getElementById('modalCustomerAddress').textContent = lastWinTicket.fullAddress || '-';
+      document.getElementById('modalPrizeEmoji').textContent = lastWinTicket.emoji || '🎁';
+      document.getElementById('modalPrizeExactTag').textContent = lastWinTicket.captureText || '-';
+      document.getElementById('modalPrizeSubName').textContent =
+        currentLang === 'th' ? (lastWinTicket.thName || lastWinTicket.captureText) : (lastWinTicket.koName || lastWinTicket.captureText);
+      document.getElementById('modalTicketLink').textContent = 'CODE: ' + (lastWinTicket.token || currentToken);
+      document.getElementById('modalTicketTime').textContent = lastWinTicket.date || '';
+      document.getElementById('prizeModal').classList.add('active');
+    }
+
+    function closePrizeModal() {
+      document.getElementById('prizeModal').classList.remove('active');
+    }
+
+    function copyPrizeClaimText() {
+      if (!lastWinTicket) return;
+      const lines = [
+        '🎄 [GAT Lucky Roulette — แจ้งรับของรางวัล]',
+        '• ชื่อลูกค้า: ' + lastWinTicket.customerName,
+        '• เบอร์โทร: ' + lastWinTicket.phone,
+        '• ที่อยู่จัดส่ง: ' + lastWinTicket.fullAddress,
+        '• รางวัลที่ได้รับ: ' + lastWinTicket.captureText,
+        '• รายละเอียด: ' + (currentLang === 'th' ? lastWinTicket.thName : lastWinTicket.koName),
+        '• รหัสลิงก์: ' + lastWinTicket.token
+      ];
+      GAT.copyToClipboard(lines.join('\n'), I18N[currentLang].toastCopiedPrize);
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'th' ? 'ko' : 'th';
+      document.documentElement.lang = currentLang;
+      refreshUI();
+    }
+
+    function setFormDisabled(disabled) {
+      const ids = ['customerNameInput', 'customerPhoneInput', 'customerDetailAddress', 'searchAddressBtn', 'manualAddrToggleBtn'];
+      ids.forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.disabled = disabled;
+      });
+      const formSec = document.getElementById('customerFormSection');
+      if (disabled) {
+        formSec.classList.add('opacity-60', 'pointer-events-none');
+      } else {
+        formSec.classList.remove('opacity-60', 'pointer-events-none');
+      }
+    }
+
+    function refreshUI() {
+      const t = I18N[currentLang];
+
+      document.getElementById('langFlag').textContent = t.langFlag;
+      document.getElementById('langLabel').textContent = t.langLabel;
+      document.getElementById('topBadgeText').textContent = t.topBadgeText;
+      document.getElementById('heroSubBrand').textContent = t.heroSubBrand;
+
+      const customSubTitle = currentLang === 'th'
+        ? (publicConfig.thTitle || window.APP_CONFIG.EVENT_INFO.thSubTitle)
+        : (publicConfig.koTitle || window.APP_CONFIG.EVENT_INFO.koSubTitle);
+      document.getElementById('heroTitle').innerHTML =
+        t.heroTitleMain + '<br /><span class="text-amber-300 text-2xl">' + GAT.escapeHtml(customSubTitle) + '</span>';
+      document.getElementById('heroDesc').innerHTML = t.heroDesc;
+
+      document.getElementById('linkCodeLabel').textContent = t.linkCodeLabel;
+      document.getElementById('linkCodeDisplay').textContent = currentToken || '-';
+      document.getElementById('remainSpinsLabel').textContent = t.remainSpinsLabel;
+
+      const badge = document.getElementById('remainSpinsBadge');
+      const tokenBox = document.getElementById('tokenLookupBox');
+      const blockedBanner = document.getElementById('blockedBanner');
+      const spinBtn = document.getElementById('spinButton');
+
+      tokenBox.classList.add('hidden');
+      blockedBanner.classList.add('hidden');
+      document.getElementById('blockedPrizeBadge').classList.add('hidden');
+
+      if (tokenStatus === 'UNUSED') {
+        badge.textContent = t.statusUnused;
+        badge.className = 'inline-block mt-0.5 bg-emerald-400 text-slate-950 font-black text-sm px-3 py-0.5 rounded-full';
+        setFormDisabled(false);
+        spinBtn.disabled = false;
+        document.getElementById('spinBtnMainText').textContent = t.spinBtnMainText;
+        document.getElementById('spinBtnSubText').textContent = t.spinBtnSubText;
+      } else if (tokenStatus === 'USED') {
+        badge.textContent = t.statusUsed;
+        badge.className = 'inline-block mt-0.5 bg-red-600 text-white font-black text-sm px-3 py-0.5 rounded-full';
+        blockedBanner.classList.remove('hidden');
+        document.getElementById('blockedEmoji').textContent = '🚫';
+        document.getElementById('blockedTitle').textContent = t.blockedTitleUsed;
+        document.getElementById('blockedDesc').textContent = t.blockedDescUsed;
+        if (lastWinTicket && lastWinTicket.captureText) {
+          const prizeBadge = document.getElementById('blockedPrizeBadge');
+          prizeBadge.textContent = '🎁 ' + lastWinTicket.captureText;
+          prizeBadge.classList.remove('hidden');
+        }
+        setFormDisabled(true);
+        spinBtn.disabled = true;
+        document.getElementById('spinBtnMainText').textContent = t.spinBtnDoneText;
+        document.getElementById('spinBtnSubText').textContent = t.spinBtnDoneSub;
+      } else if (tokenStatus === 'BLOCKED' || tokenStatus === 'EVENT_CLOSED') {
+        badge.textContent = t.statusBlocked;
+        badge.className = 'inline-block mt-0.5 bg-red-700 text-white font-black text-sm px-3 py-0.5 rounded-full';
+        blockedBanner.classList.remove('hidden');
+        document.getElementById('blockedEmoji').textContent = '🔒';
+        document.getElementById('blockedTitle').textContent = tokenStatus === 'EVENT_CLOSED' ? t.blockedTitleClosed : t.blockedTitleBlocked;
+        document.getElementById('blockedDesc').textContent = tokenStatus === 'EVENT_CLOSED' ? t.blockedDescClosed : t.blockedDescBlocked;
+        setFormDisabled(true);
+        spinBtn.disabled = true;
+        document.getElementById('spinBtnMainText').textContent = t.spinBtnBlockedText;
+        document.getElementById('spinBtnSubText').textContent = t.spinBtnBlockedSub;
+      } else if (tokenStatus === 'LOADING') {
+        badge.textContent = t.statusLoading;
+        badge.className = 'inline-block mt-0.5 bg-slate-600 text-white font-bold text-sm px-3 py-0.5 rounded-full';
+        setFormDisabled(true);
+        spinBtn.disabled = true;
+      } else {
+        badge.textContent = t.statusInvalid;
+        badge.className = 'inline-block mt-0.5 bg-amber-500 text-slate-950 font-black text-sm px-3 py-0.5 rounded-full';
+        tokenBox.classList.remove('hidden');
+        document.getElementById('tokenLookupTitle').textContent = t.tokenLookupTitle;
+        document.getElementById('tokenLookupDesc').textContent = t.tokenLookupDesc;
+        document.getElementById('manualTokenBtn').textContent = t.manualTokenBtn;
+        setFormDisabled(true);
+        spinBtn.disabled = true;
+        document.getElementById('spinBtnMainText').textContent = t.spinBtnBlockedText;
+        document.getElementById('spinBtnSubText').textContent = t.spinBtnBlockedSub;
+      }
+
+      // Form labels
+      document.getElementById('formSectionTitle').textContent = t.formSectionTitle;
+      document.getElementById('formRequiredBadge').textContent = t.formRequiredBadge;
+      document.getElementById('nameInputLabel').textContent = t.nameInputLabel;
+      document.getElementById('customerNameInput').placeholder = t.nameInputPlaceholder;
+      document.getElementById('phoneInputLabel').textContent = t.phoneInputLabel;
+      document.getElementById('customerPhoneInput').placeholder = t.phoneInputPlaceholder;
+      document.getElementById('addressInputLabel').textContent = t.addressInputLabel;
+      document.getElementById('manualAddrToggleBtn').textContent = t.manualAddrToggle;
+      document.getElementById('searchAddressBtnText').textContent = t.searchAddressBtnText;
+      document.getElementById('customerPostcode').placeholder = t.postcodePlaceholder;
+      if (document.getElementById('customerAddress').readOnly) {
+        document.getElementById('customerAddress').placeholder = t.addressPlaceholder;
+      }
+      document.getElementById('customerDetailAddress').placeholder = t.detailAddressPlaceholder;
+      document.getElementById('addressHelperText').textContent = t.addressHelperText;
+      document.getElementById('postcodeModalTitle').textContent = t.postcodeModalTitle;
+
+      // View ticket button
+      const viewBox = document.getElementById('viewMyPrizeBox');
+      if (lastWinTicket && lastWinTicket.phone && lastWinTicket.phone !== '-') {
+        viewBox.classList.remove('hidden');
+        document.getElementById('reopenTicketBtnText').textContent = t.reopenTicketBtnText;
+      } else {
+        viewBox.classList.add('hidden');
+      }
+
+      // Prize Inventory Board
+      document.getElementById('inventoryTitle').textContent = t.inventoryTitle;
+      document.getElementById('inventorySubBadge').textContent = t.inventorySubBadge;
+      document.getElementById('voucherBundleTitle').textContent = t.voucherBundleTitle;
+
+      const vouchers = activeGifts.filter(function (g) {
+        return g.type === 'voucher' || g.type === 'vip';
+      });
+      const directs = activeGifts.filter(function (g) {
+        return g.type !== 'voucher' && g.type !== 'vip';
+      });
+
+      const vBox = document.getElementById('voucherBundleBox');
+      if (vouchers.length > 0) {
+        vBox.classList.remove('hidden');
+        document.getElementById('voucherBundleListText').innerHTML = vouchers
+          .map(function (v) {
+            return GAT.escapeHtml((v.emoji || '🎟️') + ' ' + (v.wheelLabel || v.captureText));
+          })
+          .join(' • ');
+      } else {
+        vBox.classList.add('hidden');
+      }
+
+      document.getElementById('physicalInventoryList').innerHTML = directs
+        .map(function (item) {
+          const displayName = currentLang === 'th' ? item.thName : item.koName;
+          return (
+            '<div class="flex items-center justify-between gap-2 bg-white/10 border border-white/15 rounded-xl px-3.5 py-3">' +
+            '<div class="flex items-center gap-2.5 min-w-0">' +
+            '<span class="text-2xl shrink-0">' + GAT.escapeHtml(item.emoji || '🎁') + '</span>' +
+            '<div class="min-w-0">' +
+            '<div class="text-sm font-black text-white truncate">' + GAT.escapeHtml(item.captureText) + '</div>' +
+            '<div class="text-xs text-emerald-100 truncate">' + GAT.escapeHtml(displayName) + '</div>' +
+            '</div>' +
+            '</div>' +
+            '<div class="shrink-0 font-black text-xs px-2.5 py-1 rounded-lg bg-red-600/90 text-amber-200 border border-amber-300/60">' +
+            GAT.escapeHtml(t.physicalTagBadge) +
+            '</div>' +
+            '</div>'
+          );
+        })
+        .join('');
+
+      // Messenger Links & Modal Text
+      const messengerUrl = publicConfig.messengerUrl || window.APP_CONFIG.MESSENGER_URL;
+      document.getElementById('mainMessengerLink').href = messengerUrl;
+      document.getElementById('modalMessengerLink').href = messengerUrl;
+      document.getElementById('mainContactAdminText').textContent = t.mainContactAdminText;
+
+      document.getElementById('modalCaptureBadge').textContent = t.modalCaptureBadge;
+      document.getElementById('modalCongratsTitle').textContent = t.modalCongratsTitle;
+      document.getElementById('modalCustomerLabel').textContent = t.modalCustomerLabel;
+      document.getElementById('modalPhoneLabel').textContent = t.modalPhoneLabel;
+      document.getElementById('modalAddressLabel').textContent = t.modalAddressLabel;
+      document.getElementById('modalCopyBtnText').textContent = t.modalCopyBtnText;
+      document.getElementById('modalAdminBtnText').textContent = t.modalAdminBtnText;
+      document.getElementById('modalHelperNote').innerHTML = t.modalHelperNote;
+    }
+
+    window.addEventListener('DOMContentLoaded', function () {
+      GAT.initSnowfall(['❄', '❅', '❆', '•'], 22);
+      GAT.drawRouletteWheel(document.getElementById('wheelCanvas'), window.APP_CONFIG.DEFAULT_GIFTS);
+      refreshUI();
+      loadCustomerState();
+    });
+  </script>
+</body>
+</html>

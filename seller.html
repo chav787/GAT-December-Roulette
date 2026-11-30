@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GAT Lucky Roulette — Seller Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&family=Noto+Sans+Thai:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans Thai', 'Noto Sans KR', sans-serif;
+      background: linear-gradient(180deg, #0b1f19 0%, #122c24 50%, #091713 100%);
+      color: #ffffff;
+      min-height: 100vh;
+    }
+    .tab-btn.active {
+      background: #fbbf24;
+      color: #0f172a;
+      border-color: #fef08a;
+    }
+  </style>
+</head>
+<body class="pb-16">
+  <div class="max-w-5xl mx-auto px-4 pt-5">
+    <!-- Top Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-white/15">
+      <div>
+        <div class="inline-flex items-center gap-2 bg-red-600/90 border border-amber-300/70 px-3 py-1 rounded-full text-xs font-black text-amber-100 mb-1.5">
+          <span>🎄</span>
+          <span>SELLER ADMIN PANEL</span>
+          <span id="modeBadge" class="ml-1 px-2 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[10px]">DEMO MODE</span>
+        </div>
+        <h1 id="pageTitle" class="text-2xl font-black text-white">
+          จัดการวงล้อของรางวัล &amp; ลิงก์ลูกค้า (ธันวาคม)
+        </h1>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a
+          href="index.html"
+          target="_blank"
+          class="bg-white/15 hover:bg-white/25 border border-white/30 px-3.5 py-2 rounded-xl text-xs font-bold text-white no-underline"
+        >
+          🎡 <span id="previewSiteText">ดูหน้าลูกค้า</span>
+        </a>
+        <button
+          type="button"
+          onclick="toggleLanguage()"
+          class="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 border border-white/30 px-3.5 py-2 rounded-xl text-xs font-bold text-white cursor-pointer"
+        >
+          <span id="langFlag">🇰🇷</span>
+          <span id="langLabel">한국어</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Login Card -->
+    <section id="loginCard" class="max-w-md mx-auto mt-10 bg-white/10 backdrop-blur-md border-2 border-amber-300/60 rounded-3xl p-6 shadow-2xl">
+      <div class="text-center mb-4">
+        <div class="text-4xl mb-2">🔐</div>
+        <h2 id="loginTitle" class="text-xl font-black text-amber-200">เข้าสู่ระบบผู้ขาย (Seller Login)</h2>
+        <p id="loginSubtitle" class="text-xs text-emerald-100 mt-1">
+          รหัส PIN เริ่มต้นคือ <code class="bg-black/40 px-1.5 py-0.5 rounded text-amber-300">1234</code> (เปลี่ยนได้ในเมนูตั้งค่า)
+        </p>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label id="loginApiLabel" class="block text-xs font-bold text-emerald-100 mb-1">
+            Google Apps Script Web App URL (เว้นว่างได้เพื่อทดสอบแบบ Demo)
+          </label>
+          <input
+            id="loginApiUrl"
+            type="url"
+            placeholder="https://script.google.com/macros/s/.../exec"
+            class="w-full bg-slate-900/90 text-white placeholder-slate-400 text-xs px-3 py-2.5 rounded-xl border border-white/25 focus:outline-none focus:border-amber-300"
+          />
+        </div>
+        <div>
+          <label id="loginPinLabel" class="block text-xs font-bold text-emerald-100 mb-1">
+            Seller Admin PIN
+          </label>
+          <input
+            id="loginPinInput"
+            type="password"
+            value="1234"
+            onkeydown="if(event.key==='Enter') loginSeller()"
+            class="w-full bg-white text-slate-900 font-black text-lg tracking-widest px-3.5 py-2.5 rounded-xl border-2 border-amber-300 focus:outline-none"
+          />
+        </div>
+        <button
+          type="button"
+          onclick="loginSeller()"
+          id="loginSubmitBtn"
+          class="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-base shadow-lg cursor-pointer"
+        >
+          เข้าสู่ระบบ / 로그인
+        </button>
+      </div>
+    </section>
+
+    <!-- Main Dashboard (Hidden until authenticated) -->
+    <main id="dashboardMain" class="hidden">
+      <!-- Navigation Tabs -->
+      <nav class="flex flex-wrap gap-2 mb-5">
+        <button type="button" onclick="switchTab('gifts')" id="tabBtn-gifts" class="tab-btn active px-4 py-2.5 rounded-xl border border-white/25 bg-white/10 text-sm font-black cursor-pointer">
+          🎁 <span id="tabText-gifts">ตั้งค่าของรางวัลบนวงล้อ</span>
+        </button>
+        <button type="button" onclick="switchTab('links')" id="tabBtn-links" class="tab-btn px-4 py-2.5 rounded-xl border border-white/25 bg-white/10 text-sm font-black cursor-pointer">
+          🔗 <span id="tabText-links">สร้างลิงก์ลูกค้า (1 ครั้ง/คน)</span>
+        </button>
+        <button type="button" onclick="switchTab('results')" id="tabBtn-results" class="tab-btn px-4 py-2.5 rounded-xl border border-white/25 bg-white/10 text-sm font-black cursor-pointer">
+          📋 <span id="tabText-results">ผลหมุน &amp; ที่อยู่จัดส่ง</span>
+        </button>
+        <button type="button" onclick="switchTab('settings')" id="tabBtn-settings" class="tab-btn px-4 py-2.5 rounded-xl border border-white/25 bg-white/10 text-sm font-black cursor-pointer">
+          ⚙️ <span id="tabText-settings">เชื่อมต่อ Google Sheets</span>
+        </button>
+        <button type="button" onclick="refreshDashboard()" class="ml-auto px-3.5 py-2.5 rounded-xl border border-emerald-400/50 bg-emerald-700/60 hover:bg-emerald-600 text-xs font-black cursor-pointer">
+          🔄 <span id="refreshBtnText">รีเฟรชข้อมูล</span>
+        </button>
+      </nav>
+
+      <!-- TAB 1: GIFTS -->
+      <section id="tab-gifts" class="space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Live Wheel Preview -->
+          <div class="lg:col-span-4 bg-white/10 border border-white/20 rounded-2xl p-4 flex flex-col items-center">
+            <h2 id="wheelPreviewTitle" class="text-base font-black text-amber-300 mb-3">
+              🎡 ตัวอย่างวงล้อจริง
+            </h2>
+            <div class="w-64 h-64 rounded-full p-2.5 bg-gradient-to-tr from-red-600 via-amber-400 to-emerald-700 shadow-2xl">
+              <div class="w-full h-full rounded-full overflow-hidden bg-white">
+                <canvas id="sellerWheelPreview" width="500" height="500" class="w-full h-full block"></canvas>
+              </div>
+            </div>
+            <div id="giftStatsSummary" class="mt-4 w-full bg-black/25 rounded-xl p-3 text-xs space-y-1 text-emerald-100"></div>
+            <div class="mt-3 w-full grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onclick="addNewGift()"
+                class="py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs cursor-pointer"
+              >
+                ➕ <span id="addGiftBtnText">เพิ่มของรางวัล</span>
+              </button>
+              <button
+                type="button"
+                onclick="saveGiftsToServer()"
+                class="py-2.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shadow cursor-pointer"
+              >
+                💾 <span id="saveGiftsBtnText">บันทึกวงล้อ</span>
+              </button>
+            </div>
+            <button
+              type="button"
+              onclick="resetDefaultGifts()"
+              class="mt-2 w-full py-2 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-amber-200 text-xs font-bold cursor-pointer"
+            >
+              ↺ <span id="resetDefaultGiftsText">โหลดรายการเริ่มต้น (Christmas)</span>
+            </button>
+          </div>
+
+          <!-- Gift List Editor -->
+          <div class="lg:col-span-8 space-y-3" id="giftEditorList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: LINKS -->
+      <section id="tab-links" class="hidden space-y-5">
+        <div class="bg-white/10 border border-amber-300/50 rounded-2xl p-4 shadow-xl">
+          <h2 id="createLinksTitle" class="text-lg font-black text-amber-300 mb-3">
+            🔗 สร้างลิงก์หมุนวงล้อให้ลูกค้า (ใช้ได้ 1 ครั้งต่อลิงก์)
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+            <div class="md:col-span-5">
+              <label id="linkMemoLabel" class="block text-xs font-bold text-emerald-100 mb-1">
+                ชื่อลูกค้า / เลขออเดอร์ (บันทึกช่วยจำ)
+              </label>
+              <input
+                id="newLinkMemo"
+                type="text"
+                placeholder="เช่น Order #1201 คุณสมชาย"
+                class="w-full bg-white text-slate-900 font-bold text-sm px-3 py-2.5 rounded-xl border border-amber-300 focus:outline-none"
+              />
+            </div>
+            <div class="md:col-span-3">
+              <label id="linkCountLabel" class="block text-xs font-bold text-emerald-100 mb-1">
+                จำนวนลิงก์ที่สร้าง
+              </label>
+              <input
+                id="newLinkCount"
+                type="number"
+                min="1"
+                max="100"
+                value="1"
+                class="w-full bg-white text-slate-900 font-black text-sm px-3 py-2.5 rounded-xl border border-amber-300 focus:outline-none"
+              />
+            </div>
+            <div class="md:col-span-4 flex gap-2">
+              <button
+                type="button"
+                onclick="createCustomerLinks()"
+                class="flex-1 py-2.5 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm shadow cursor-pointer"
+              >
+                ✨ <span id="createLinksBtnText">สร้างลิงก์</span>
+              </button>
+              <button
+                type="button"
+                onclick="copyAllUnusedLinks()"
+                class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs cursor-pointer"
+              >
+                📋 <span id="copyUnusedBtnText">คัดลอกลิงก์ที่ยังไม่ใช้</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="latestCreatedBox" class="hidden mt-3 bg-emerald-950/80 border border-emerald-400/60 rounded-xl p-3">
+            <div class="text-xs font-black text-emerald-200 mb-1" id="latestCreatedLabel">ลิงก์ที่เพิ่งสร้าง:</div>
+            <div id="latestCreatedList" class="space-y-1.5 text-xs"></div>
+          </div>
+        </div>
+
+        <div class="bg-white/10 border border-white/20 rounded-2xl p-4 overflow-x-auto">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 id="linksTableTitle" class="text-base font-black text-white">รายการลิงก์ทั้งหมด</h3>
+            <div class="flex gap-2">
+              <select id="linkStatusFilter" onchange="renderLinksTable()" class="bg-slate-900 text-white text-xs font-bold px-3 py-1.5 rounded-lg border border-white/25">
+                <option value="ALL">ALL</option>
+                <option value="UNUSED">UNUSED</option>
+                <option value="USED">USED</option>
+                <option value="BLOCKED">BLOCKED</option>
+              </select>
+            </div>
+          </div>
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-black/30 text-amber-200 border-b border-white/15">
+                <th class="py-2.5 px-2.5">Token</th>
+                <th class="py-2.5 px-2.5">Memo</th>
+                <th class="py-2.5 px-2.5">Status</th>
+                <th class="py-2.5 px-2.5">Customer / Won Prize</th>
+                <th class="py-2.5 px-2.5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="linksTableBody" class="divide-y divide-white/10"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 3: RESULTS & SHIPPING -->
+      <section id="tab-results" class="hidden space-y-4">
+        <div class="bg-white/10 border border-white/20 rounded-2xl p-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 id="resultsTitle" class="text-lg font-black text-amber-300">
+                📋 ผลรางวัลและที่อยู่จัดส่ง (เหมือน Google Form)
+              </h2>
+              <p id="resultsDesc" class="text-xs text-emerald-100">
+                ทีมงานสามารถดูชื่อ เบอร์โทร ที่อยู่เกาหลี และอัปเดตสถานะจัดส่งตรงนี้หรือใน Google Sheets ได้ทันที
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <input
+                id="resultsSearchInput"
+                type="text"
+                oninput="renderResultsTable()"
+                placeholder="ค้นหาชื่อ / เบอร์ / รางวัล..."
+                class="bg-slate-900 text-white text-xs px-3 py-2 rounded-xl border border-white/25 focus:outline-none"
+              />
+              <button
+                type="button"
+                onclick="exportResultsCsv()"
+                class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs px-3.5 py-2 rounded-xl cursor-pointer"
+              >
+                ⬇ Export CSV
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-black/30 text-amber-200 border-b border-white/15">
+                  <th class="py-2.5 px-2.5">Time</th>
+                  <th class="py-2.5 px-2.5">Customer</th>
+                  <th class="py-2.5 px-2.5">Phone</th>
+                  <th class="py-2.5 px-2.5">Korea Address</th>
+                  <th class="py-2.5 px-2.5">Prize</th>
+                  <th class="py-2.5 px-2.5">Shipping</th>
+                  <th class="py-2.5 px-2.5 text-right">Copy</th>
+                </tr>
+              </thead>
+              <tbody id="resultsTableBody" class="divide-y divide-white/10"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: SETTINGS & GOOGLE SHEETS SETUP -->
+      <section id="tab-settings" class="hidden space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Connection & Event Config -->
+          <div class="bg-white/10 border border-amber-300/50 rounded-2xl p-5 space-y-4">
+            <h2 id="settingsConfigTitle" class="text-lg font-black text-amber-300">
+              ⚙️ การเชื่อมต่อ Google Sheets &amp; ตั้งค่ากิจกรรม
+            </h2>
+
+            <div>
+              <label class="block text-xs font-bold text-emerald-100 mb-1">
+                Google Apps Script Web App URL
+              </label>
+              <input
+                id="cfgApiUrl"
+                type="url"
+                placeholder="https://script.google.com/macros/s/.../exec"
+                class="w-full bg-slate-900 text-white text-xs px-3 py-2.5 rounded-xl border border-white/25 focus:outline-none"
+              />
+              <div class="mt-2 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onclick="applyApiUrlInBrowser()"
+                  class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs px-3 py-2 rounded-lg cursor-pointer"
+                >
+                  🔌 เชื่อมต่อ URL นี้ในเบราว์เซอร์
+                </button>
+                <button
+                  type="button"
+                  onclick="downloadConfigJs()"
+                  class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs px-3 py-2 rounded-lg cursor-pointer"
+                >
+                  ⬇ ดาวน์โหลด config.js
+                </button>
+              </div>
+              <p class="mt-1.5 text-[11px] text-amber-100/80">
+                * เมื่อได้ URL จาก Google Apps Script แล้ว ให้กดดาวน์โหลด <code>config.js</code> ไปวางแทนไฟล์เดิม เพื่อให้ลิงก์ของลูกค้าทุกคนเชื่อมต่อ Google Sheets อัตโนมัติ
+              </p>
+            </div>
+
+            <div class="border-t border-white/15 pt-3 space-y-3">
+              <div>
+                <label class="block text-xs font-bold text-emerald-100 mb-1">หัวข้อรองภาษาไทย (TH Subtitle)</label>
+                <input id="cfgThTitle" type="text" class="w-full bg-white text-slate-900 font-bold text-sm px-3 py-2 rounded-xl" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-emerald-100 mb-1">หัวข้อรองภาษาเกาหลี (KO Subtitle)</label>
+                <input id="cfgKoTitle" type="text" class="w-full bg-white text-slate-900 font-bold text-sm px-3 py-2 rounded-xl" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-emerald-100 mb-1">Messenger / Admin Contact URL</label>
+                <input id="cfgMessengerUrl" type="url" class="w-full bg-white text-slate-900 font-bold text-sm px-3 py-2 rounded-xl" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-emerald-100 mb-1">เปลี่ยน Seller PIN (ถ้าต้องการ)</label>
+                  <input id="cfgNewPin" type="text" placeholder="เช่น 1234" class="w-full bg-white text-slate-900 font-bold text-sm px-3 py-2 rounded-xl" />
+                </div>
+                <div class="flex items-end">
+                  <label class="flex items-center gap-2 bg-black/25 px-3 py-2.5 rounded-xl w-full cursor-pointer">
+                    <input id="cfgEventActive" type="checkbox" class="w-4 h-4 accent-amber-400" checked />
+                    <span class="text-xs font-bold text-white">เปิดรับสิทธิ์กิจกรรม (Active)</span>
+                  </label>
+                </div>
+              </div>
+              <button
+                type="button"
+                onclick="saveEventConfig()"
+                class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm cursor-pointer"
+              >
+                💾 บันทึกการตั้งค่า
+              </button>
+            </div>
+          </div>
+
+          <!-- Step by step guide -->
+          <div class="bg-white/10 border border-white/20 rounded-2xl p-5 space-y-3 text-xs leading-relaxed text-emerald-50">
+            <h2 class="text-lg font-black text-amber-300">📘 วิธีเชื่อมต่อ Google Sheets (5 นาทีเสร็จ)</h2>
+            <ol class="list-decimal pl-5 space-y-2">
+              <li>สร้าง <strong>Google Spreadsheet</strong> ใหม่ใน Google Drive ของร้าน</li>
+              <li>คลิกเมนู <strong>Extensions (ส่วนขยาย) → Apps Script</strong></li>
+              <li>ลบโค้ดเดิมออก แล้ววางโค้ดทั้งหมดจากไฟล์ <code>apps-script/Code.gs</code> ลงไปแล้วกด Save</li>
+              <li>เลือกฟังก์ชัน <code>setupSheets</code> แล้วกด <strong>Run</strong> (กดอนุญาตสิทธิ์ Google Account) ระบบจะสร้างแท็บ <code>SpinResults</code>, <code>CustomerLinks</code>, <code>Gifts</code>, <code>Config</code> ให้อัตโนมัติ</li>
+              <li>กดปุ่ม <strong>Deploy → New deployment → Web app</strong>:
+                <ul class="list-disc pl-5 mt-1 text-amber-200">
+                  <li>Execute as: <strong>Me</strong></li>
+                  <li>Who has access: <strong>Anyone</strong></li>
+                </ul>
+              </li>
+              <li>คัดลอก <strong>Web App URL</strong> (ลงท้ายด้วย <code>/exec</code>) มาวางในช่องซ้ายมือ และดาวน์โหลด <code>config.js</code> ไปวางทับไฟล์เดิม</li>
+              <li>อัปโหลดโฟลเดอร์นี้ขึ้นเว็บฟรี (เช่น <strong>Netlify Drop</strong>, <strong>GitHub Pages</strong>, หรือ <strong>Vercel</strong>) จากนั้นส่งลิงก์ให้ลูกค้าได้เลย!</li>
+            </ol>
+            <hr class="border-white/15 my-2" />
+            <h3 class="text-sm font-black text-amber-200">🇰🇷 Google Sheets 연동 요약</h3>
+            <p class="text-emerald-100">
+              구글 스프레드시트 → 확장 프로그램 → Apps Script에 <code>apps-script/Code.gs</code> 코드를 붙여넣고 <code>setupSheets</code> 실행 후 웹 앱(접근 권한: 모든 사용자)으로 배포하세요. 발급된 URL을 <code>config.js</code>에 넣으면 당첨 내역과 주소가 시트에 자동 저장됩니다.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast -->
+  <div
+    id="toastBox"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[10000] hidden bg-slate-950/95 text-amber-200 border border-amber-300 px-5 py-3 rounded-2xl text-sm font-extrabold shadow-2xl text-center max-w-[90vw]"
+  ></div>
+
+  <script src="config.js"></script>
+  <script src="assets/common.js"></script>
+  <script>
+    let currentLang = 'th';
+    let currentPin = '';
+    let giftsState = [];
+    let linksState = [];
+    let resultsState = [];
+    let configState = {};
+
+    const COLOR_PRESETS = [
+      { bg: '#dc2626', text: '#ffffff', name: 'Red' },
+      { bg: '#15803d', text: '#ffffff', name: 'Green' },
+      { bg: '#fde047', text: '#7f1d1d', name: 'Gold' },
+      { bg: '#fef3c7', text: '#7f1d1d', name: 'Cream' },
+      { bg: '#b91c1c', text: '#ffffff', name: 'Crimson' },
+      { bg: '#f59e0b', text: '#451a03', name: 'Amber' },
+      { bg: '#ecfdf5', text: '#065f46', name: 'Mint' },
+      { bg: '#166534', text: '#fef08a', name: 'Pine' }
+    ];
+
+    const SELLER_I18N = {
+      th: {
+        langFlag: '🇰🇷',
+        langLabel: '한국어',
+        pageTitle: 'จัดการวงล้อของรางวัล & ลิงก์ลูกค้า (ธันวาคม)',
+        previewSiteText: 'ดูหน้าลูกค้า',
+        tabGifts: 'ตั้งค่าของรางวัลบนวงล้อ',
+        tabLinks: 'สร้างลิงก์ลูกค้า (1 ครั้ง/คน)',
+        tabResults: 'ผลหมุน & ที่อยู่จัดส่ง',
+        tabSettings: 'เชื่อมต่อ Google Sheets',
+        refreshBtn: 'รีเฟรชข้อมูล',
+        wheelPreviewTitle: '🎡 ตัวอย่างวงล้อจริง',
+        addGiftBtn: 'เพิ่มของรางวัล',
+        saveGiftsBtn: 'บันทึกวงล้อ',
+        resetDefaultGifts: 'โหลดรายการเริ่มต้น (Christmas)',
+        createLinksTitle: '🔗 สร้างลิงก์หมุนวงล้อให้ลูกค้า (ใช้ได้ 1 ครั้งต่อลิงก์)',
+        linkMemoLabel: 'ชื่อลูกค้า / เลขออเดอร์ (บันทึกช่วยจำ)',
+        linkCountLabel: 'จำนวนลิงก์ที่สร้าง',
+        createLinksBtn: 'สร้างลิงก์',
+        copyUnusedBtn: 'คัดลอกลิงก์ที่ยังไม่ใช้',
+        resultsTitle: '📋 ผลรางวัลและที่อยู่จัดส่ง (เหมือน Google Form)'
+      },
+      ko: {
+        langFlag: '🇹🇭',
+        langLabel: 'ภาษาไทย',
+        pageTitle: '12월 룰렛 경품 설정 & 고객 링크 관리',
+        previewSiteText: '고객 페이지 보기',
+        tabGifts: '룰렛 경품 설정',
+        tabLinks: '1회용 고객 링크 생성',
+        tabResults: '당첨 및 배송 내역',
+        tabSettings: '구글 시트 연동 설정',
+        refreshBtn: '새로고침',
+        wheelPreviewTitle: '🎡 룰렛 미리보기',
+        addGiftBtn: '경품 추가',
+        saveGiftsBtn: '경품 저장',
+        resetDefaultGifts: '기본 크리스마스 목록 불러오기',
+        createLinksTitle: '🔗 고객 전용 1회용 룰렛 링크 생성',
+        linkMemoLabel: '고객명 / 주문 메모',
+        linkCountLabel: '생성 개수',
+        createLinksBtn: '링크 생성',
+        copyUnusedBtn: '미사용 링크 복사',
+        resultsTitle: '📋 당첨 결과 및 한국 배송지 목록 (구글 폼 형식)'
+      }
+    };
+
+    function updateModeBadge() {
+      const badge = document.getElementById('modeBadge');
+      if (GAT.isLiveMode()) {
+        badge.textContent = 'GOOGLE SHEETS LIVE';
+        badge.className = 'ml-1 px-2 py-0.5 rounded-full bg-emerald-400 text-slate-950 text-[10px] font-black';
+      } else {
+        badge.textContent = 'DEMO MODE (LOCAL)';
+        badge.className = 'ml-1 px-2 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[10px] font-black';
+      }
+    }
+
+    async function loginSeller() {
+      const apiInput = (document.getElementById('loginApiUrl').value || '').trim();
+      if (apiInput) {
+        localStorage.setItem('gat_apps_script_url', apiInput);
+      }
+      updateModeBadge();
+
+      const pin = (document.getElementById('loginPinInput').value || '').trim();
+      if (!pin) {
+        GAT.showToast('Please enter PIN');
+        return;
+      }
+
+      currentPin = pin;
+      const ok = await refreshDashboard();
+      if (ok) {
+        document.getElementById('loginCard').classList.add('hidden');
+        document.getElementById('dashboardMain').classList.remove('hidden');
+      }
+    }
+
+    async function refreshDashboard() {
+      try {
+        const res = await GAT.apiGet('adminDashboard', { pin: currentPin });
+        if (!res || !res.ok) {
+          GAT.showToast((res && res.message) || 'Invalid PIN or error');
+          return false;
+        }
+        giftsState = Array.isArray(res.gifts) ? res.gifts : [];
+        linksState = Array.isArray(res.links) ? res.links : [];
+        resultsState = Array.isArray(res.results) ? res.results : [];
+        configState = res.config || {};
+
+        renderGiftsEditor();
+        renderLinksTable();
+        renderResultsTable();
+        populateConfigForm();
+        updateModeBadge();
+        return true;
+      } catch (err) {
+        GAT.showToast('Error: ' + err.message);
+        return false;
+      }
+    }
+
+    function switchTab(tabName) {
+      ['gifts', 'links', 'results', 'settings'].forEach(function (name) {
+        document.getElementById('tab-' + name).classList.toggle('hidden', name !== tabName);
+        document.getElementById('tabBtn-' + name).classList.toggle('active', name === tabName);
+      });
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'th' ? 'ko' : 'th';
+      document.documentElement.lang = currentLang;
+      applySellerLanguage();
+    }
+
+    function applySellerLanguage() {
+      const t = SELLER_I18N[currentLang];
+      document.getElementById('langFlag').textContent = t.langFlag;
+      document.getElementById('langLabel').textContent = t.langLabel;
+      document.getElementById('pageTitle').textContent = t.pageTitle;
+      document.getElementById('previewSiteText').textContent = t.previewSiteText;
+      document.getElementById('tabText-gifts').textContent = t.tabGifts;
+      document.getElementById('tabText-links').textContent = t.tabLinks;
+      document.getElementById('tabText-results').textContent = t.tabResults;
+      document.getElementById('tabText-settings').textContent = t.tabSettings;
+      document.getElementById('refreshBtnText').textContent = t.refreshBtn;
+      document.getElementById('wheelPreviewTitle').textContent = t.wheelPreviewTitle;
+      document.getElementById('addGiftBtnText').textContent = t.addGiftBtn;
+      document.getElementById('saveGiftsBtnText').textContent = t.saveGiftsBtn;
+      document.getElementById('resetDefaultGiftsText').textContent = t.resetDefaultGifts;
+      document.getElementById('createLinksTitle').textContent = t.createLinksTitle;
+      document.getElementById('linkMemoLabel').textContent = t.linkMemoLabel;
+      document.getElementById('linkCountLabel').textContent = t.linkCountLabel;
+      document.getElementById('createLinksBtnText').textContent = t.createLinksBtn;
+      document.getElementById('copyUnusedBtnText').textContent = t.copyUnusedBtn;
+      document.getElementById('resultsTitle').textContent = t.resultsTitle;
+    }
+
+    // ==========================================
+    // GIFTS EDITOR
+    // ==========================================
+    function renderGiftsEditor() {
+      GAT.drawRouletteWheel(document.getElementById('sellerWheelPreview'), giftsState);
+
+      const activeList = giftsState.filter(function (g) {
+        return g.active !== false;
+      });
+      const totalWeight = activeList.reduce(function (sum, g) {
+        return sum + Math.max(0.1, Number(g.weight) || 1);
+      }, 0);
+      const totalRemaining = activeList.reduce(function (sum, g) {
+        return sum + (Number(g.remainingQty) || 0);
+      }, 0);
+
+      document.getElementById('giftStatsSummary').innerHTML =
+        '<div>Active Slices: <strong class="text-amber-300">' + activeList.length + '</strong></div>' +
+        '<div>Total Remaining Stock: <strong class="text-emerald-300">' + totalRemaining + '</strong></div>' +
+        '<div>Total Weight: <strong class="text-white">' + totalWeight.toFixed(1) + '</strong></div>';
+
+      const container = document.getElementById('giftEditorList');
+      if (giftsState.length === 0) {
+        container.innerHTML = '<div class="bg-white/10 rounded-2xl p-6 text-center text-sm text-amber-200">ยังไม่มีของรางวัล กดปุ่ม "เพิ่มของรางวัล" ด้านซ้าย</div>';
+        return;
+      }
+
+      container.innerHTML = giftsState
+        .map(function (g, idx) {
+          const pct = g.active !== false && totalWeight > 0
+            ? (((Math.max(0.1, Number(g.weight) || 1)) / totalWeight) * 100).toFixed(1)
+            : '0.0';
+
+          const presetHtml = COLOR_PRESETS.map(function (p) {
+            return (
+              '<button type="button" onclick="applyGiftColor(' + idx + ',\'' + p.bg + '\',\'' + p.text + '\')" ' +
+              'style="background:' + p.bg + ';color:' + p.text + '" ' +
+              'class="w-6 h-6 rounded-full border border-white/60 text-[10px] font-black cursor-pointer" title="' + p.name + '">A</button>'
+            );
+          }).join('');
+
+          return (
+            '<div class="bg-white/10 border ' + (g.active !== false ? 'border-white/25' : 'border-red-400/40 opacity-65') + ' rounded-2xl p-3.5 space-y-2.5">' +
+              '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                '<div class="flex items-center gap-2">' +
+                  '<span class="text-xs font-black bg-black/35 px-2 py-1 rounded-lg text-amber-300">#' + (idx + 1) + '</span>' +
+                  '<span class="text-xs font-black bg-emerald-500/25 text-emerald-200 px-2 py-1 rounded-lg">Chance: ' + pct + '%</span>' +
+                  '<label class="inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer">' +
+                    '<input type="checkbox" ' + (g.active !== false ? 'checked' : '') + ' onchange="updateGiftField(' + idx + ',\'active\',this.checked)" class="accent-amber-400 w-4 h-4" />' +
+                    '<span>Active</span>' +
+                  '</label>' +
+                '</div>' +
+                '<div class="flex items-center gap-1.5">' +
+                  '<button type="button" onclick="moveGift(' + idx + ',-1)" class="px-2 py-1 rounded bg-white/15 hover:bg-white/25 text-xs cursor-pointer">▲</button>' +
+                  '<button type="button" onclick="moveGift(' + idx + ',1)" class="px-2 py-1 rounded bg-white/15 hover:bg-white/25 text-xs cursor-pointer">▼</button>' +
+                  '<button type="button" onclick="deleteGift(' + idx + ')" class="px-2.5 py-1 rounded bg-red-600/80 hover:bg-red-500 text-xs font-bold cursor-pointer">🗑</button>' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="grid grid-cols-2 sm:grid-cols-6 gap-2 text-xs">' +
+                '<div class="col-span-1">' +
+                  '<label class="block text-[10px] text-emerald-100 mb-0.5">Emoji</label>' +
+                  '<input type="text" value="' + GAT.escapeHtml(g.emoji || '🎁') + '" oninput="updateGiftField(' + idx + ',\'emoji\',this.value)" class="w-full bg-white text-slate-900 font-bold px-2.5 py-1.5 rounded-lg text-center" />' +
+                '</div>' +
+                '<div class="col-span-1 sm:col-span-2">' +
+                  '<label class="block text-[10px] text-emerald-100 mb-0.5">Wheel Text (บนวงล้อ)</label>' +
+                  '<input type="text" value="' + GAT.escapeHtml(g.wheelLabel) + '" oninput="updateGiftField(' + idx + ',\'wheelLabel\',this.value)" class="w-full bg-white text-slate-900 font-bold px-2.5 py-1.5 rounded-lg" />' +
+                '</div>' +
+                '<div class="col-span-2 sm:col-span-3">' +
+                  '<label class="block text-[10px] text-emerald-100 mb-0.5">Result Tag (บันทึกลง Google Sheets)</label>' +
+                  '<input type="text" value="' + GAT.escapeHtml(g.captureText) + '" oninput="updateGiftField(' + idx + ',\'captureText\',this.value)" class="w-full bg-white text-slate-900 font-bold px-2.5 py-1.5 rounded-lg" />' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">' +
+                '<div>' +
+                  '<label class="block text-[10px] text-emerald-100 mb-0.5">Thai Name (ชื่อภาษาไทย)</label>' +
+                  '<input type="text" value="' + GAT.escapeHtml(g.thName) + '" oninput="updateGiftField(' + idx + ',\'thName\',this.value)" class="w-full bg-white text-slate-900 font-bold px-2.5 py-1.5 rounded-lg" />' +
+                '</div>' +
+                '<div>' +
+                  '<label class="block text-[10px] text-emerald-100 mb-0.5">Korean Name (한국어 상품명)</label>' +
+                  '<input type="text" value="' + GAT.escapeHtml(g.koName) + '" oninput="updateGiftField(' + idx + ',\'koName\',this.value)" class="w-full bg-white text-slate-900 font-bold px-2.5 py-1.5 rounded-lg" />' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs items-end">' +
+                '<div>' +
+                  '<label class="block text-[10px] text-emerald-100 mb-0.5">Type</label>' +
+                  '<select onchange="updateGiftField(' + idx + ',\'type\',this.value)" class="w-full bg-slate-900 text-white font-bold px-2 py-1.5 rounded-lg border border-white/25">' +
+                    '<option value="voucher" ' + (g.type === 'voucher' ? 'selected' : '') + '>Voucher</option>' +
+                    '<option value="direct" ' + (g.type === 'direct' ? 'selected' : '') + '>Physical (Direct)</option>' +
+                    '<option value="vip" ' + (g.type === 'vip' ? 'selected' : '') + '>VIP</option>' +
+                  '</select>' +
+                '</div>' +
+                '<div>' +
+                  '<label class="block text-[10px] text-emerald-100 mb-0.5">Total Qty</label>' +
+                  '<input type="number" min="0" value="' + Number(g.totalQty || 0) + '" oninput="updateGiftField(' + idx + ',\'totalQty\',Number(this.value))" class="w-full bg-white text-slate-900 font-bold px-2.5 py-1.5 rounded-lg" />' +
+                '</div>' +
+                '<div>' +
+                  '<label class="block text-[10px] text-emerald-100 mb-0.5">Remaining</label>' +
+                  '<input type="number" min="0" value="' + Number(g.remainingQty || 0) + '" oninput="updateGiftField(' + idx + ',\'remainingQty\',Number(this.value))" class="w-full bg-white text-slate-900 font-bold px-2.5 py-1.5 rounded-lg" />' +
+                '</div>' +
+                '<div>' +
+                  '<label class="block text-[10px] text-emerald-100 mb-0.5">Weight (น้ำหนักสุ่ม)</label>' +
+                  '<input type="number" min="0.1" step="0.5" value="' + Number(g.weight || 1) + '" oninput="updateGiftField(' + idx + ',\'weight\',Number(this.value))" class="w-full bg-white text-slate-900 font-bold px-2.5 py-1.5 rounded-lg" />' +
+                '</div>' +
+                '<div>' +
+                  '<label class="block text-[10px] text-emerald-100 mb-0.5">Colors</label>' +
+                  '<div class="flex flex-wrap gap-1">' + presetHtml + '</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        })
+        .join('');
+    }
+
+    function updateGiftField(idx, field, value) {
+      if (!giftsState[idx]) return;
+      giftsState[idx][field] = value;
+      GAT.drawRouletteWheel(document.getElementById('sellerWheelPreview'), giftsState);
+      if (field === 'active' || field === 'weight' || field === 'remainingQty') {
+        const activeList = giftsState.filter(function (g) { return g.active !== false; });
+        const totalWeight = activeList.reduce(function (s, g) { return s + Math.max(0.1, Number(g.weight) || 1); }, 0);
+        const totalRemaining = activeList.reduce(function (s, g) { return s + (Number(g.remainingQty) || 0); }, 0);
+        document.getElementById('giftStatsSummary').innerHTML =
+          '<div>Active Slices: <strong class="text-amber-300">' + activeList.length + '</strong></div>' +
+          '<div>Total Remaining Stock: <strong class="text-emerald-300">' + totalRemaining + '</strong></div>' +
+          '<div>Total Weight: <strong class="text-white">' + totalWeight.toFixed(1) + '</strong></div>';
+      }
+    }
+
+    function applyGiftColor(idx, bg, text) {
+      if (!giftsState[idx]) return;
+      giftsState[idx].color = bg;
+      giftsState[idx].textColor = text;
+      renderGiftsEditor();
+    }
+
+    function addNewGift() {
+      const palette = COLOR_PRESETS[giftsState.length % COLOR_PRESETS.length];
+      giftsState.push({
+        id: 'gift_' + Date.now(),
+        captureText: '[direct] New Gift',
+        wheelLabel: 'New Gift',
+        thName: 'ของรางวัลใหม่',
+        koName: '새 경품',
+        type: 'direct',
+        totalQty: 5,
+        remainingQty: 5,
+        weight: 10,
+        emoji: '🎁',
+        color: palette.bg,
+        textColor: palette.text,
+        active: true
+      });
+      renderGiftsEditor();
+    }
+
+    function moveGift(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= giftsState.length) return;
+      const tmp = giftsState[idx];
+      giftsState[idx] = giftsState[target];
+      giftsState[target] = tmp;
+      renderGiftsEditor();
+    }
+
+    function deleteGift(idx) {
+      giftsState.splice(idx, 1);
+      renderGiftsEditor();
+    }
+
+    function resetDefaultGifts() {
+      giftsState = JSON.parse(JSON.stringify(window.APP_CONFIG.DEFAULT_GIFTS));
+      renderGiftsEditor();
+      GAT.showToast('โหลดรายการเริ่มต้นแล้ว อย่าลืมกด "บันทึกวงล้อ" นะคะ');
+    }
+
+    async function saveGiftsToServer() {
+      try {
+        const res = await GAT.apiPost('saveGifts', { pin: currentPin, gifts: giftsState });
+        if (!res || !res.ok) {
+          GAT.showToast((res && res.message) || 'Save failed');
+          return;
+        }
+        giftsState = res.gifts || giftsState;
+        renderGiftsEditor();
+        GAT.showToast('บันทึกของรางวัลลงระบบเรียบร้อยแล้ว! 💾');
+      } catch (err) {
+        GAT.showToast('Error: ' + err.message);
+      }
+    }
+
+    // ==========================================
+    // LINKS MANAGEMENT
+    // ==========================================
+    function buildCustomerUrl(token) {
+      const url = new URL('index.html', window.location.href);
+      url.searchParams.set('token', token);
+      return url.toString();
+    }
+
+    async function createCustomerLinks() {
+      const memo = (document.getElementById('newLinkMemo').value || '').trim();
+      const count = Math.min(100, Math.max(1, Number(document.getElementById('newLinkCount').value) || 1));
+
+      try {
+        const res = await GAT.apiPost('createLinks', {
+          pin: currentPin,
+          memo: memo,
+          count: count
+        });
+        if (!res || !res.ok) {
+          GAT.showToast((res && res.message) || 'Failed to create links');
+          return;
+        }
+        linksState = res.links || linksState;
+        const created = res.created || [];
+        renderLinksTable();
+
+        const box = document.getElementById('latestCreatedBox');
+        const listEl = document.getElementById('latestCreatedList');
+        if (created.length > 0) {
+          box.classList.remove('hidden');
+          listEl.innerHTML = created
+            .slice(0, 10)
+            .map(function (c) {
+              const linkUrl = buildCustomerUrl(c.token);
+              return (
+                '<div class="flex items-center justify-between gap-2 bg-black/30 px-2.5 py-1.5 rounded-lg">' +
+                '<span class="font-mono text-amber-200 truncate">' + GAT.escapeHtml(linkUrl) + '</span>' +
+                '<button type="button" onclick="copyLinkUrl(\'' + GAT.escapeHtml(c.token) + '\')" class="shrink-0 bg-amber-400 text-slate-950 font-black px-2 py-0.5 rounded cursor-pointer">Copy</button>' +
+                '</div>'
+              );
+            })
+            .join('');
+        }
+        document.getElementById('newLinkMemo').value = '';
+        GAT.showToast('สร้างลิงก์ลูกค้า ' + created.length + ' ลิงก์เรียบร้อย! 🔗');
+      } catch (err) {
+        GAT.showToast('Error: ' + err.message);
+      }
+    }
+
+    function copyLinkUrl(token) {
+      GAT.copyToClipboard(buildCustomerUrl(token), 'คัดลอกลิงก์ ' + token + ' แล้ว! 📋');
+    }
+
+    function copyAllUnusedLinks() {
+      const unused = linksState.filter(function (l) {
+        return l.status === 'UNUSED';
+      });
+      if (unused.length === 0) {
+        GAT.showToast('ไม่มีลิงก์ที่ยังไม่ได้ใช้งาน');
+        return;
+      }
+      const text = unused
+        .map(function (l) {
+          return (l.memo ? l.memo + ': ' : '') + buildCustomerUrl(l.token);
+        })
+        .join('\n');
+      GAT.copyToClipboard(text, 'คัดลอกลิงก์ที่ยังไม่ใช้ทั้งหมด ' + unused.length + ' รายการแล้ว! 📋');
+    }
+
+    async function toggleBlockLink(token, currentStatus) {
+      const nextStatus = currentStatus === 'BLOCKED' ? 'UNUSED' : 'BLOCKED';
+      try {
+        const res = await GAT.apiPost('updateLinkStatus', {
+          pin: currentPin,
+          token: token,
+          status: nextStatus
+        });
+        if (!res || !res.ok) {
+          GAT.showToast((res && res.message) || 'Failed');
+          return;
+        }
+        await refreshDashboard();
+        GAT.showToast('อัปเดตสถานะลิงก์ ' + token + ' เป็น ' + nextStatus);
+      } catch (err) {
+        GAT.showToast('Error: ' + err.message);
+      }
+    }
+
+    function renderLinksTable() {
+      const filter = document.getElementById('linkStatusFilter').value || 'ALL';
+      const filtered = linksState.filter(function (l) {
+        return filter === 'ALL' || l.status === filter;
+      });
+
+      const tbody = document.getElementById('linksTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="py-5 text-center text-slate-400">ไม่มีข้อมูลลิงก์</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered
+        .map(function (l) {
+          const badgeClass =
+            l.status === 'UNUSED'
+              ? 'bg-emerald-500 text-slate-950'
+              : l.status === 'USED'
+              ? 'bg-slate-600 text-white'
+              : 'bg-red-600 text-white';
+
+          const actionBtns =
+            '<button type="button" onclick="copyLinkUrl(\'' + GAT.escapeHtml(l.token) + '\')" class="px-2 py-1 rounded bg-amber-400 text-slate-950 font-black cursor-pointer">Copy</button> ' +
+            '<a href="' + GAT.escapeHtml(buildCustomerUrl(l.token)) + '" target="_blank" class="px-2 py-1 rounded bg-white/15 text-white font-bold no-underline">Open</a> ' +
+            (l.status !== 'USED'
+              ? '<button type="button" onclick="toggleBlockLink(\'' + GAT.escapeHtml(l.token) + '\',\'' + GAT.escapeHtml(l.status) + '\')" class="px-2 py-1 rounded bg-red-600/80 text-white font-bold cursor-pointer">' +
+                (l.status === 'BLOCKED' ? 'Unblock' : 'Block') +
+                '</button>'
+              : '');
+
+          return (
+            '<tr class="hover:bg-white/5">' +
+              '<td class="py-2.5 px-2.5 font-mono font-black text-amber-300">' + GAT.escapeHtml(l.token) + '</td>' +
+              '<td class="py-2.5 px-2.5 text-emerald-100">' + GAT.escapeHtml(l.memo || '-') + '</td>' +
+              '<td class="py-2.5 px-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-black ' + badgeClass + '">' + GAT.escapeHtml(l.status) + '</span></td>' +
+              '<td class="py-2.5 px-2.5">' +
+                (l.customerName ? '<div class="font-bold text-white">' + GAT.escapeHtml(l.customerName) + '</div>' : '') +
+                (l.wonPrize ? '<div class="text-amber-300 font-bold">' + GAT.escapeHtml(l.wonPrize) + '</div>' : '<span class="text-slate-400">-</span>') +
+              '</td>' +
+              '<td class="py-2.5 px-2.5 text-right space-x-1 whitespace-nowrap">' + actionBtns + '</td>' +
+            '</tr>'
+          );
+        })
+        .join('');
+    }
+
+    // ==========================================
+    // RESULTS & SHIPPING
+    // ==========================================
+    function renderResultsTable() {
+      const q = (document.getElementById('resultsSearchInput').value || '').trim().toLowerCase();
+      const filtered = resultsState.filter(function (r) {
+        if (!q) return true;
+        return (
+          String(r.customerName || '').toLowerCase().includes(q) ||
+          String(r.phone || '').toLowerCase().includes(q) ||
+          String(r.fullAddress || '').toLowerCase().includes(q) ||
+          String(r.prizeTag || '').toLowerCase().includes(q) ||
+          String(r.token || '').toLowerCase().includes(q)
+        );
+      });
+
+      const tbody = document.getElementById('resultsTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-slate-400">ยังไม่มีลูกค้าหมุนวงล้อ</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered
+        .map(function (r) {
+          return (
+            '<tr class="hover:bg-white/5">' +
+              '<td class="py-2.5 px-2.5 text-slate-300 whitespace-nowrap">' + GAT.escapeHtml(String(r.timestamp || '').slice(0, 19).replace('T', ' ')) + '</td>' +
+              '<td class="py-2.5 px-2.5"><div class="font-black text-white">' + GAT.escapeHtml(r.customerName) + '</div><div class="text-[10px] text-amber-300 font-mono">' + GAT.escapeHtml(r.token) + '</div></td>' +
+              '<td class="py-2.5 px-2.5 font-bold text-emerald-200 whitespace-nowrap">' + GAT.escapeHtml(r.phone) + '</td>' +
+              '<td class="py-2.5 px-2.5 text-white max-w-xs">' + GAT.escapeHtml(r.fullAddress) + '</td>' +
+              '<td class="py-2.5 px-2.5 font-black text-amber-300">' + GAT.escapeHtml(r.prizeTag) + '</td>' +
+              '<td class="py-2.5 px-2.5">' +
+                '<select onchange="updateShippingStatus(\'' + GAT.escapeHtml(r.id || '') + '\',' + Number(r.rowNumber || 0) + ',this.value)" class="bg-slate-900 text-white font-bold px-2 py-1 rounded border border-white/25">' +
+                  '<option value="Pending" ' + (r.shippingStatus === 'Pending' ? 'selected' : '') + '>Pending</option>' +
+                  '<option value="Prepared" ' + (r.shippingStatus === 'Prepared' ? 'selected' : '') + '>Prepared</option>' +
+                  '<option value="Shipped" ' + (r.shippingStatus === 'Shipped' ? 'selected' : '') + '>Shipped</option>' +
+                '</select>' +
+              '</td>' +
+              '<td class="py-2.5 px-2.5 text-right">' +
+                '<button type="button" onclick="copyShippingRow(\'' + GAT.escapeHtml(r.id || r.token) + '\')" class="px-2 py-1 rounded bg-white/15 hover:bg-white/25 text-xs font-bold cursor-pointer">📋</button>' +
+              '</td>' +
+            '</tr>'
+          );
+        })
+        .join('');
+    }
+
+    function copyShippingRow(idOrToken) {
+      const r = resultsState.find(function (x) {
+        return x.id === idOrToken || x.token === idOrToken;
+      });
+      if (!r) return;
+      const text = [
+        'Name: ' + r.customerName,
+        'Phone: ' + r.phone,
+        'Address: ' + r.fullAddress,
+        'Gift: ' + r.prizeTag,
+        'Token: ' + r.token
+      ].join('\n');
+      GAT.copyToClipboard(text, 'คัดลอกข้อมูลจัดส่งแล้ว! 📋');
+    }
+
+    async function updateShippingStatus(id, rowNumber, shippingStatus) {
+      try {
+        await GAT.apiPost('updateShippingStatus', {
+          pin: currentPin,
+          id: id,
+          rowNumber: rowNumber,
+          shippingStatus: shippingStatus
+        });
+        GAT.showToast('อัปเดตสถานะจัดส่งเป็น ' + shippingStatus);
+      } catch (err) {
+        GAT.showToast('Error: ' + err.message);
+      }
+    }
+
+    function exportResultsCsv() {
+      const headers = ['Timestamp', 'Token', 'Customer Name', 'Phone', 'Postcode', 'Address', 'Detail Address', 'Full Address', 'Prize Tag', 'Shipping Status'];
+      const rows = resultsState.map(function (r) {
+        return [
+          r.timestamp, r.token, r.customerName, r.phone, r.postcode, r.address, r.detailAddress, r.fullAddress, r.prizeTag, r.shippingStatus
+        ].map(function (cell) {
+          return '"' + String(cell == null ? '' : cell).replace(/"/g, '""') + '"';
+        }).join(',');
+      });
+      const csv = '\uFEFF' + [headers.join(',')].concat(rows).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'gat-roulette-results.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // ==========================================
+    // SETTINGS & CONFIG
+    // ==========================================
+    function populateConfigForm() {
+      document.getElementById('cfgApiUrl').value = GAT.getApiUrl();
+      document.getElementById('cfgThTitle').value = configState.thTitle || window.APP_CONFIG.EVENT_INFO.thSubTitle;
+      document.getElementById('cfgKoTitle').value = configState.koTitle || window.APP_CONFIG.EVENT_INFO.koSubTitle;
+      document.getElementById('cfgMessengerUrl').value = configState.messengerUrl || window.APP_CONFIG.MESSENGER_URL;
+      document.getElementById('cfgEventActive').checked = configState.eventActive !== false;
+    }
+
+    function applyApiUrlInBrowser() {
+      const val = (document.getElementById('cfgApiUrl').value || '').trim();
+      if (val) {
+        localStorage.setItem('gat_apps_script_url', val);
+      } else {
+        localStorage.removeItem('gat_apps_script_url');
+      }
+      updateModeBadge();
+      refreshDashboard();
+      GAT.showToast(val ? 'เชื่อมต่อ Apps Script URL แล้ว!' : 'สลับกลับเป็น Demo Mode แล้ว');
+    }
+
+    function downloadConfigJs() {
+      const apiUrl = (document.getElementById('cfgApiUrl').value || '').trim();
+      const messengerUrl = (document.getElementById('cfgMessengerUrl').value || window.APP_CONFIG.MESSENGER_URL).trim();
+      const nextCfg = Object.assign({}, window.APP_CONFIG, {
+        APPS_SCRIPT_URL: apiUrl,
+        MESSENGER_URL: messengerUrl
+      });
+      const content =
+        'window.APP_CONFIG = ' + JSON.stringify(nextCfg, null, 2) + ';\n';
+      const blob = new Blob([content], { type: 'application/javascript;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'config.js';
+      a.click();
+      URL.revokeObjectURL(url);
+      GAT.showToast('ดาวน์โหลด config.js แล้ว! นำไปวางแทนไฟล์เดิมได้เลย');
+    }
+
+    async function saveEventConfig() {
+      const newPin = (document.getElementById('cfgNewPin').value || '').trim();
+      const payload = {
+        pin: currentPin,
+        thTitle: document.getElementById('cfgThTitle').value.trim(),
+        koTitle: document.getElementById('cfgKoTitle').value.trim(),
+        messengerUrl: document.getElementById('cfgMessengerUrl').value.trim(),
+        eventActive: document.getElementById('cfgEventActive').checked
+      };
+      if (newPin) payload.newPin = newPin;
+
+      try {
+        const res = await GAT.apiPost('saveConfig', payload);
+        if (!res || !res.ok) {
+          GAT.showToast((res && res.message) || 'Save failed');
+          return;
+        }
+        if (newPin) {
+          currentPin = newPin;
+          document.getElementById('cfgNewPin').value = '';
+        }
+        GAT.showToast('บันทึกการตั้งค่าเรียบร้อย! 💾');
+        await refreshDashboard();
+      } catch (err) {
+        GAT.showToast('Error: ' + err.message);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', function () {
+      document.getElementById('loginApiUrl').value = GAT.getApiUrl();
+      updateModeBadge();
+      applySellerLanguage();
+    });
+  </script>
+</body>
+</html>
