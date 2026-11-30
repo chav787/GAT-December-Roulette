@@ -358,14 +358,10 @@
       const activePool = db.gifts.filter(function (g) {
         return g.active !== false && Number(g.remainingQty) > 0;
       });
-      const fallbackPool = db.gifts.filter(function (g) {
-        return g.active !== false;
-      });
-      const pool = activePool.length > 0 ? activePool : fallbackPool;
-
-      if (pool.length === 0) {
-        return { ok: false, errorCode: "NO_GIFTS", message: "No active gifts configured." };
+      if (activePool.length === 0) {
+        return { ok: false, errorCode: "OUT_OF_STOCK", message: "All gifts have been given out." };
       }
+      const pool = activePool;
 
       const totalWeight = pool.reduce(function (acc, item) {
         return acc + Math.max(0.1, Number(item.weight) || 1);
