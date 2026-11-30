@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>GAT Lucky Roulette — December Special</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js" async></script>
+  <script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js" async></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&family=Noto+Sans+Thai:wght@500;700;800&display=swap" rel="stylesheet">
@@ -666,8 +666,11 @@
   ></div>
 
   <script src="config.js"></script>
-  <script src="assets/common.js"></script>
+  <script src="common.js"></script>
   <script>
+    if (!window.GAT) {
+      alert('common.js failed to load. Make sure common.js is uploaded next to index.html.');
+    }
     const I18N = {
       th: {
         langFlag: '🇰🇷',

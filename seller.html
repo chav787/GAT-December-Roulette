@@ -62,7 +62,7 @@
         <div class="text-4xl mb-2">🔐</div>
         <h2 id="loginTitle" class="text-xl font-black text-amber-200">เข้าสู่ระบบผู้ขาย (Seller Login)</h2>
         <p id="loginSubtitle" class="text-xs text-emerald-100 mt-1">
-          รหัส PIN เริ่มต้นคือ <code class="bg-black/40 px-1.5 py-0.5 rounded text-amber-300">1234</code> (เปลี่ยนได้ในเมนูตั้งค่า)
+          กรอกรหัส PIN ผู้ขาย / 판매자 PIN을 입력하세요
         </p>
       </div>
 
@@ -85,7 +85,8 @@
           <input
             id="loginPinInput"
             type="password"
-            value="1234"
+            inputmode="numeric"
+            autocomplete="current-password"
             onkeydown="if(event.key==='Enter') loginSeller()"
             class="w-full bg-white text-slate-900 font-black text-lg tracking-widest px-3.5 py-2.5 rounded-xl border-2 border-amber-300 focus:outline-none"
           />
@@ -407,7 +408,7 @@
   ></div>
 
   <script src="config.js"></script>
-  <script src="assets/common.js"></script>
+  <script src="common.js"></script>
   <script>
     let currentLang = 'th';
     let currentPin = '';
@@ -481,6 +482,10 @@
         badge.textContent = 'DEMO MODE (LOCAL)';
         badge.className = 'ml-1 px-2 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[10px] font-black';
       }
+    }
+
+    if (!window.GAT) {
+      alert('common.js failed to load. Make sure common.js is uploaded next to seller.html.');
     }
 
     async function loginSeller() {
